@@ -21,11 +21,12 @@ their acceptance criteria are in [`../../docs/specification.md`](../../docs/spec
 | [`manual-power-up.md`](manual-power-up.md) | `Boot Mode`, the startup `Fast Blink`, `Output State = OFF` at `Power-up`, the `SerialNumber`, the onboarding code. | `PU-01`–`PU-05` | Run 2026-11-26, pass |
 | [`manual-local-control.md`](manual-local-control.md) | Button, `Press Threshold`, debounce, `Operation Mode` transitions, `Operation Mode LED`, `Output State` and its LED on GPIO1. | `LC-01`–`LC-10` | Run 2026-11-26; `LC-04`, `LC-07`, `LC-08` not run |
 | [`manual-matter.md`](manual-matter.md) | `Commissioning`, the identity Home Assistant shows, control from Home Assistant, reconnect, decommissioning, the `Matter Server` node, `Pairing Timeout`, removing the device while another administrator exists. | `MT-01`–`MT-11` | Run 2026-11-26; `MT-06`, `MT-07` not run |
+| [`manual-m5-measurement.md`](manual-m5-measurement.md) | The Electrical Sensor, the seven instantaneous values in Home Assistant, the 5 s reporting and the values across `Operation Mode` and `Output State`. | `MV-01`–`MV-07` | Not run |
 | [`manual-m2-m3.md`](manual-m2-m3.md) | Historical: M2 and M3 as they were written and run. | `TC-01`–`TC-15` | Kept as the M2/M3 record; superseded by the three plans above |
 
-There is no plan for measurement yet: it arrives with the simulated `MU` (M4)
-and is written when there is something to measure. The two LEDs are covered:
-`Output State LED` is on the `Output State` line and follows it (`LC-09`).
+The two LEDs are covered: `Output State LED` is on the `Output State` line and
+follows it (`LC-09`). Energy measurement is M6 and gets its cases with that
+increment; `manual-m5-measurement.md` covers the instantaneous values.
 
 The Unity test app in [`../`](../) (`test/`, an ESP-IDF project of its own) is a
 bring-up check before the plans: `test/main/test_ui.c` blinks the `Operation Mode
@@ -77,6 +78,8 @@ lines:
 | `psmd_mode: Operation Mode = <mode>` | A transition happened. |
 | `psmd_button: Short Press` / `Long Press` | Debounced button event (3 s `Press Threshold`). |
 | `psmd_output: Output State = ON/OFF` | `Output State` changed. |
+| `psmd_main: Electrical Sensor on endpoint <n>: 7 instantaneous values reported every 5 s` | The Electrical Sensor (M5) was added to the endpoint; a boot without it is aborted before this line. |
+| `psmd_measure: V=… mV I=… mA S=… mVA P=… mW Q=… mVAR phase=… F=… mHz E=… mWh` | One measurement sample read in `OPERATIONAL`, once per 5 s cycle. It stops in `LOCAL` and `PAIRING`. |
 | `psmd_main: Commissioning window opened` | A commissioning window is open. |
 | `psmd_main: Commissioning complete` | The device joined a `Fabric`. |
 | `psmd_main: Commissioning window closed` | The window closed (timeout or abort). |
@@ -89,8 +92,9 @@ lines:
 ## 4. Conventions
 
 - A test case ID is `<plan prefix>-NN` and unique in the library: `PU` for
-  `Power-up`, `LC` for local control, `MT` for Matter. `TC-NN` is used only by
-  the historical plan, where it is unique within that plan.
+  `Power-up`, `LC` for local control, `MT` for Matter, `MV` for measured
+  values. `TC-NN` is used only by the historical plan, where it is unique
+  within that plan.
 - A case names the requirement it verifies when one exists
   ([`../../docs/specification.md`](../../docs/specification.md) §10).
 - A plan records the firmware commit, the board's MAC and pass/fail per case.
@@ -105,7 +109,7 @@ lines:
 | Date | |
 | Firmware | commit and build time |
 | Board | MAC printed at boot |
-| Plan | `PU`, `LC` or `MT`, and the cases run |
+| Plan | `PU`, `LC`, `MT` or `MV`, and the cases run |
 | Result | pass / fail / not run, with a note per failure |
 
 ### Run 2026-11-26

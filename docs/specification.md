@@ -172,7 +172,7 @@ its value.
 | Active power | Instantaneous | Decided as a measured value. |
 | Reactive power | Instantaneous | Decided as a measured value. |
 | Phase delay (`phase_delay`) | Instantaneous | Decided as a measured value; reported as `PowerFactor` in percent100ths (`TBD-C10`, `TBD-C19`). |
-| Frequency | Instantaneous | Decided as a measured value; whether it is exposed is decided in `TBD-10`. |
+| Frequency | Instantaneous | Decided as a measured value and exposed (`TBD-C23`). |
 | Energy | Accumulated | Decided as a measured value; owned by `MU`. It continues across `MC` power-up; across `MU` power loss it is open (`TBD-12`). Reset from Home Assistant is open (`TBD-38`). |
 
 The measurement is performed by **MU** at a fixed `Measurement Interval` of
@@ -189,8 +189,11 @@ resumes includes that period. `MC` never accumulates or derives energy.
 A **measured value** is produced by the `MU`. `MC` never measures or derives
 one.
 
-Which values are reported to Matter is decided in `TBD-10`. Field names, scaling
-and the mapping to the Matter attributes are in §11.
+All eight values are reported to Matter (`TBD-C23`): the seven instantaneous
+ones as one attribute each (M5), energy as `CumulativeEnergyImported` (M6). The
+instantaneous values are reported every 5 s in `OPERATIONAL`, whether or not
+they changed. Field names, scaling and the mapping to the Matter attributes are
+in §11.
 
 Source: [manual.md §6.2](manual.md).
 
@@ -232,15 +235,15 @@ requirement are still missing; see the gap in [`decisions.md`](decisions.md).
 
 ## 11. Data model
 
-The table is the preliminary data model. Field names, types and scaling need to
-be confirmed (`TBD-20`).
+The table is the preliminary data model. The measured values' fields, types and
+scaling are confirmed (`TBD-20`); the remaining fields are open.
 
 | Name | Editable | Matter attribute | Matter unit |
 |---|---|---|---|
 | mac_address | no | – | – |
 | onoff | yes | `OnOff` (On/Off) | bool |
-| vac | no | `Voltage` or `RMSVoltage` (Electrical Power Measurement) | mV |
-| iac | no | `ActiveCurrent` or `RMSCurrent` | mA |
+| vac | no | `Voltage` (Electrical Power Measurement) | mV |
+| iac | no | `ActiveCurrent` | mA |
 | papp | no | `ApparentPower` | mVA |
 | pact | no | `ActivePower` | mW |
 | preact | no | `ReactivePower` | mVAR |
@@ -257,7 +260,7 @@ be confirmed (`TBD-20`).
 `Editable = yes` means that the value can be changed through the interface.
 
 The table is a proposal. Which measured values are actually exposed is decided
-in `TBD-10`.
+in `TBD-C23`: all eight, with the seven instantaneous ones exposed by M5.
 
 Matter scales measured values in mV, mA, mW and mHz, while the data model
 specifies `int64` without a unit. The scaling has to be decided (`TBD-20`).
@@ -278,7 +281,7 @@ Energy accumulates across `MC` power-up because `MU` owns it; whether it survive
   code (`TBD-24`).
 - [`manual.md` §4.4](manual.md) shows the code of the dev board as an example.
 - `Operation Mode` and transitions: §3–4. Measurement: §8.
-- Which measured values are exposed is partly decided (`TBD-10`).
+- All eight measured values are exposed (`TBD-C23`).
 - `MC` uses the standard attributes in Electrical Power/Energy Measurement;
   Home Assistant's standard mapping is used. Correlation between values from
   the same sample happens at application level, not through a struct
@@ -332,7 +335,11 @@ Mounted On/Off Control (`0x010F`) is not used (`TBD-C14`).
 | Power Topology | `0x009C` | Electrical Sensor | M | States which endpoints the measurement concerns (Core §11.8). |
 
 The Electrical Sensor requires at least one of Electrical Power Measurement and
-Electrical Energy Measurement (`O.a+`); PSMD uses both.
+Electrical Energy Measurement (`O.a+`); PSMD uses both. Power Topology requires
+exactly one of its three topology features; PSMD uses `TreeTopology`, because
+the endpoint measures the load connected to itself (Core §11.8). The
+`AvailableEndpoints` and `ActiveEndpoints` attributes belong to the other
+features and are not used.
 
 ## 13. Network and provisioning
 
