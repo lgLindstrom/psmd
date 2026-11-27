@@ -1,9 +1,10 @@
 /* PSMD – Matter Controller
  *
- * One endpoint, On/Off Plug-in Unit (0x010A). OnOff mirrors Output State in
- * both directions; Operation Mode, the button and the LEDs are the local
- * Power Unit simulation until the real hardware exists (M3). The Measurement
- * Unit is simulated behind psmd_mu until M7.
+ * One endpoint, On/Off Plug-in Unit (0x010A) with an Electrical Sensor
+ * (0x0510) for M5. OnOff mirrors Output State in both directions; Operation
+ * Mode, the button and the LEDs are the local Power Unit simulation until the
+ * real hardware exists (M3). The Measurement Unit is simulated behind psmd_mu
+ * until M7.
  */
 
 #include <esp_err.h>
@@ -15,6 +16,8 @@
 #include <cstring>
 
 #include <esp_matter.h>
+#include <esp_matter_data_model_provider.h>
+#include <app/clusters/electrical-power-measurement-server/ElectricalPowerMeasurementDelegate.h>
 #include <platform/CHIPDeviceLayer.h>
 #include <platform/ConfigurationManager.h>
 #include <platform/DeviceInstanceInfoProvider.h>
@@ -86,6 +89,159 @@ static void publish_output_state(bool on)
     esp_err_t err = attribute::report(s_endpoint_id, OnOff::Id, OnOff::Attributes::OnOff::Id, &val);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "OnOff report failed: %s", esp_err_to_name(err));
+    }
+}
+
+/* The sample last published in OPERATIONAL. The delegate serves it to Matter
+ * and the 5 s cycle marks the attributes dirty, so Home Assistant gets a report
+ * even when the value did not change. Nothing is published in LOCAL or
+ * PAIRING. */
+static psmd_measurement_t s_sample;
+static bool s_sample_valid;
+
+using MeasurementValue = chip::app::DataModel::Nullable<int64_t>;
+
+static MeasurementValue published(int32_t value)
+{
+    return s_sample_valid ? MeasurementValue(value) : MeasurementValue();
+}
+
+/* Electrical Power Measurement serves its attributes from a delegate;
+ * PowerMode and NumberOfMeasurementTypes are managed by the cluster and cannot
+ * be set through the attribute store. */
+class PowerMeasurementDelegate : public ElectricalPowerMeasurement::Delegate
+{
+public:
+    ElectricalPowerMeasurement::PowerModeEnum GetPowerMode() override
+    {
+        return ElectricalPowerMeasurement::PowerModeEnum::kAc;
+    }
+    uint8_t GetNumberOfMeasurementTypes() override { return 7; }
+
+    /* One entry is mandatory: the load is 0…200 W.
+     * shortcut: the accuracy is a placeholder until the MU calibration
+     * (TBD-28, GAP-02). */
+    CHIP_ERROR StartAccuracyRead() override { return CHIP_NO_ERROR; }
+    CHIP_ERROR GetAccuracyByIndex(uint8_t index,
+                                  ElectricalPowerMeasurement::Structs::MeasurementAccuracyStruct::Type &out) override
+    {
+        if (index != 0) {
+            return CHIP_ERROR_PROVIDER_LIST_EXHAUSTED;
+        }
+        s_accuracy_range.rangeMin = 0;
+        s_accuracy_range.rangeMax = 200000;
+        s_accuracy_range.percentMax = chip::Optional<chip::Percent100ths>(chip::Percent100ths(500));
+        out.measurementType = ElectricalPowerMeasurement::MeasurementTypeEnum::kActivePower;
+        out.measured = true;
+        out.minMeasuredValue = 0;
+        out.maxMeasuredValue = 200000;
+        out.accuracyRanges =
+            chip::Span<const ElectricalPowerMeasurement::Structs::MeasurementAccuracyRangeStruct::Type>(
+                &s_accuracy_range, 1);
+        return CHIP_NO_ERROR;
+    }
+    CHIP_ERROR EndAccuracyRead() override { return CHIP_NO_ERROR; }
+
+    CHIP_ERROR StartRangesRead() override { return CHIP_ERROR_NOT_IMPLEMENTED; }
+    CHIP_ERROR GetRangeByIndex(uint8_t,
+                               ElectricalPowerMeasurement::Structs::MeasurementRangeStruct::Type &) override
+    {
+        return CHIP_ERROR_NOT_IMPLEMENTED;
+    }
+    CHIP_ERROR EndRangesRead() override { return CHIP_NO_ERROR; }
+
+    CHIP_ERROR StartHarmonicCurrentsRead() override { return CHIP_ERROR_NOT_IMPLEMENTED; }
+    CHIP_ERROR GetHarmonicCurrentsByIndex(uint8_t,
+                                          ElectricalPowerMeasurement::Structs::HarmonicMeasurementStruct::Type &) override
+    {
+        return CHIP_ERROR_NOT_IMPLEMENTED;
+    }
+    CHIP_ERROR EndHarmonicCurrentsRead() override { return CHIP_NO_ERROR; }
+
+    CHIP_ERROR StartHarmonicPhasesRead() override { return CHIP_ERROR_NOT_IMPLEMENTED; }
+    CHIP_ERROR GetHarmonicPhasesByIndex(uint8_t,
+                                        ElectricalPowerMeasurement::Structs::HarmonicMeasurementStruct::Type &) override
+    {
+        return CHIP_ERROR_NOT_IMPLEMENTED;
+    }
+    CHIP_ERROR EndHarmonicPhasesRead() override { return CHIP_NO_ERROR; }
+
+    MeasurementValue GetVoltage() override { return published(s_sample.voltage_mv); }
+    MeasurementValue GetActiveCurrent() override { return published(s_sample.current_ma); }
+    MeasurementValue GetActivePower() override { return published(s_sample.active_power_mw); }
+    MeasurementValue GetApparentPower() override { return published(s_sample.apparent_power_mva); }
+    MeasurementValue GetReactivePower() override { return published(s_sample.reactive_power_mvar); }
+    MeasurementValue GetPowerFactor() override { return published(s_sample.phase_delay_pct100); }
+    MeasurementValue GetFrequency() override { return published(s_sample.frequency_mhz); }
+
+    /* Optional attributes PSMD does not expose. */
+    MeasurementValue GetReactiveCurrent() override { return MeasurementValue(); }
+    MeasurementValue GetApparentCurrent() override { return MeasurementValue(); }
+    MeasurementValue GetRMSVoltage() override { return MeasurementValue(); }
+    MeasurementValue GetRMSCurrent() override { return MeasurementValue(); }
+    MeasurementValue GetRMSPower() override { return MeasurementValue(); }
+    MeasurementValue GetNeutralCurrent() override { return MeasurementValue(); }
+
+private:
+    ElectricalPowerMeasurement::Structs::MeasurementAccuracyRangeStruct::Type s_accuracy_range;
+};
+
+/* One 5 s sample in OPERATIONAL: publish it and tell Matter to report it. The
+ * attributes are served by the delegate, so report() (the attribute store) does
+ * not apply. */
+static void report_measurement(const psmd_measurement_t *sample)
+{
+    static const uint32_t attribute_ids[] = {
+        ElectricalPowerMeasurement::Attributes::Voltage::Id,
+        ElectricalPowerMeasurement::Attributes::ActiveCurrent::Id,
+        ElectricalPowerMeasurement::Attributes::ActivePower::Id,
+        ElectricalPowerMeasurement::Attributes::ApparentPower::Id,
+        ElectricalPowerMeasurement::Attributes::ReactivePower::Id,
+        ElectricalPowerMeasurement::Attributes::PowerFactor::Id,
+        ElectricalPowerMeasurement::Attributes::Frequency::Id,
+    };
+
+    s_sample = *sample;
+    s_sample_valid = true;
+
+    lock::ScopedChipStackLock lock(portMAX_DELAY);
+    for (uint32_t id : attribute_ids) {
+        data_model::provider::get_instance().ReportAttributeChanged(
+            chip::app::AttributePathParams(s_endpoint_id, ElectricalPowerMeasurement::Id, id));
+    }
+}
+
+/* The Electrical Sensor shares the endpoint with the On/Off Plug-in Unit
+ * (specification §12.1) and measures the load the Output switches.
+ * Power Topology requires exactly one feature: TreeTopology covers the
+ * endpoint itself (Core §11.8), which is what a plug measures. */
+static void add_electrical_sensor(endpoint_t *endpoint)
+{
+    static PowerMeasurementDelegate delegate;
+    endpoint::electrical_sensor::config_t config;
+    config.power_topology.feature_flags = cluster::power_topology::feature::tree_topology::get_id();
+    config.with_electrical_power_measurement().feature_flags =
+        cluster::electrical_power_measurement::feature::alternating_current::get_id();
+    config.with_electrical_power_measurement().delegate = &delegate;
+    ESP_ERROR_CHECK(endpoint::electrical_sensor::add(endpoint, &config));
+
+    cluster_t *power_cluster = cluster::get(endpoint, ElectricalPowerMeasurement::Id);
+    ESP_ERROR_CHECK(power_cluster == nullptr ? ESP_FAIL : ESP_OK);
+
+    // ActivePower comes with the cluster; the other optional attributes are
+    // added here, and the delegate reports them as unknown until the first
+    // sample.
+    attribute_t *(*const creators[])(cluster_t *, nullable<int64_t>) = {
+        cluster::electrical_power_measurement::attribute::create_voltage,
+        cluster::electrical_power_measurement::attribute::create_active_current,
+        cluster::electrical_power_measurement::attribute::create_apparent_power,
+        cluster::electrical_power_measurement::attribute::create_reactive_power,
+        cluster::electrical_power_measurement::attribute::create_power_factor,
+        cluster::electrical_power_measurement::attribute::create_frequency,
+    };
+    for (auto create : creators) {
+        attribute_t *created = create(power_cluster, nullable<int64_t>());
+        ESP_ERROR_CHECK(created == nullptr ? ESP_FAIL : ESP_OK);
     }
 }
 
@@ -232,6 +388,9 @@ extern "C" void app_main()
     s_endpoint_id = endpoint::get_id(endpoint);
 
     ESP_LOGI(TAG, "On/Off Plug-in Unit on endpoint %u", s_endpoint_id);
+    add_electrical_sensor(endpoint);
+    ESP_LOGI(TAG, "Electrical Sensor on endpoint %u: 7 instantaneous values reported every 5 s",
+             s_endpoint_id);
 
     ESP_ERROR_CHECK(esp_matter::start(app_event_cb));
     store_serial_number();
@@ -252,7 +411,7 @@ extern "C" void app_main()
     callbacks.on_commissioning_window = on_commissioning_window;
     callbacks.on_decommission = on_decommission;
     ESP_ERROR_CHECK(psmd_mode_init(commissioned, &callbacks));
-    ESP_ERROR_CHECK(psmd_measure_start());
+    ESP_ERROR_CHECK(psmd_measure_start(report_measurement));
     ESP_ERROR_CHECK(psmd_button_init(psmd_mode_button_event));
 
     // Pair only on Long Press: close the window ESP-Matter opens at Power-up, so

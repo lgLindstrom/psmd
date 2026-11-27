@@ -16,6 +16,8 @@ static const char *TAG = "psmd_measure";
 #define MEASURE_TASK_STACK  4096
 #define MEASURE_TASK_PRIO   5
 
+static psmd_measure_report_t s_report;
+
 static void measure_task(void *arg)
 {
     (void)arg;
@@ -30,6 +32,9 @@ static void measure_task(void *arg)
                 if (read_error) {
                     ESP_LOGI(TAG, "MU available again");
                     read_error = false;
+                }
+                if (s_report != NULL) {
+                    s_report(&m);
                 }
                 ESP_LOGI(TAG,
                          "V=%" PRId32 " mV I=%" PRId32 " mA S=%" PRId32 " mVA P=%" PRId32
@@ -46,8 +51,9 @@ static void measure_task(void *arg)
     }
 }
 
-esp_err_t psmd_measure_start(void)
+esp_err_t psmd_measure_start(psmd_measure_report_t report)
 {
+    s_report = report;
     return xTaskCreate(measure_task, "psmd_measure", MEASURE_TASK_STACK, NULL, MEASURE_TASK_PRIO,
                        NULL) == pdPASS
                ? ESP_OK
