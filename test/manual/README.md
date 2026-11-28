@@ -21,11 +21,12 @@ their acceptance criteria are in [`../../docs/specification.md`](../../docs/spec
 | [`manual-power-up.md`](manual-power-up.md) | `Boot Mode`, the startup `Fast Blink`, `Output State = OFF` at `Power-up`, the `SerialNumber`, the onboarding code. | `PU-01`–`PU-05` | Run 2026-11-26, pass |
 | [`manual-local-control.md`](manual-local-control.md) | Button, `Press Threshold`, debounce, `Operation Mode` transitions, `Operation Mode LED`, `Output State` and its LED on GPIO1. | `LC-01`–`LC-10` | Run 2026-11-26; `LC-04`, `LC-07`, `LC-08` not run |
 | [`manual-matter.md`](manual-matter.md) | `Commissioning`, the identity Home Assistant shows, control from Home Assistant, reconnect, decommissioning, the `Matter Server` node, `Pairing Timeout`, removing the device while another administrator exists. | `MT-01`–`MT-11` | Run 2026-11-26; `MT-06`, `MT-07` not run |
+| [`manual-m5-measurement.md`](manual-m5-measurement.md) | The Electrical Sensor, the seven instantaneous values in Home Assistant, the 5 s reporting and the values across `Operation Mode` and `Output State`. | `MV-01`–`MV-07` | Run 2026-11-28, pass |
 | [`manual-m2-m3.md`](manual-m2-m3.md) | Historical: M2 and M3 as they were written and run. | `TC-01`–`TC-15` | Kept as the M2/M3 record; superseded by the three plans above |
 
-There is no plan for measurement yet: it arrives with the simulated `MU` (M4)
-and is written when there is something to measure. The two LEDs are covered:
-`Output State LED` is on the `Output State` line and follows it (`LC-09`).
+The two LEDs are covered: `Output State LED` is on the `Output State` line and
+follows it (`LC-09`). Energy measurement is M6 and gets its cases with that
+increment; `manual-m5-measurement.md` covers the instantaneous values.
 
 The Unity test app in [`../`](../) (`test/`, an ESP-IDF project of its own) is a
 bring-up check before the plans: `test/main/test_ui.c` blinks the `Operation Mode
@@ -77,6 +78,8 @@ lines:
 | `psmd_mode: Operation Mode = <mode>` | A transition happened. |
 | `psmd_button: Short Press` / `Long Press` | Debounced button event (3 s `Press Threshold`). |
 | `psmd_output: Output State = ON/OFF` | `Output State` changed. |
+| `psmd_main: Electrical Sensor on endpoint <n>: 7 instantaneous values reported every 5 s` | The Electrical Sensor (M5) was added to the endpoint; a boot without it is aborted before this line. |
+| `psmd_measure: V=… mV I=… mA S=… mVA P=… mW Q=… mVAR phase=… F=… mHz E=… mWh` | One measurement sample read in `OPERATIONAL`, once per 5 s cycle. It stops in `LOCAL` and `PAIRING`. |
 | `psmd_main: Commissioning window opened` | A commissioning window is open. |
 | `psmd_main: Commissioning complete` | The device joined a `Fabric`. |
 | `psmd_main: Commissioning window closed` | The window closed (timeout or abort). |
@@ -89,8 +92,9 @@ lines:
 ## 4. Conventions
 
 - A test case ID is `<plan prefix>-NN` and unique in the library: `PU` for
-  `Power-up`, `LC` for local control, `MT` for Matter. `TC-NN` is used only by
-  the historical plan, where it is unique within that plan.
+  `Power-up`, `LC` for local control, `MT` for Matter, `MV` for measured
+  values. `TC-NN` is used only by the historical plan, where it is unique
+  within that plan.
 - A case names the requirement it verifies when one exists
   ([`../../docs/specification.md`](../../docs/specification.md) §10).
 - A plan records the firmware commit, the board's MAC and pass/fail per case.
@@ -105,7 +109,7 @@ lines:
 | Date | |
 | Firmware | commit and build time |
 | Board | MAC printed at boot |
-| Plan | `PU`, `LC` or `MT`, and the cases run |
+| Plan | `PU`, `LC`, `MT` or `MV`, and the cases run |
 | Result | pass / fail / not run, with a note per failure |
 
 ### Run 2026-11-26
@@ -146,6 +150,35 @@ lines:
 | `MT-09` | pass | Window closed after 3 min; back to `OPERATIONAL`, LED solid, HA still works |
 | `MT-10` | pass | Reachable from Home Assistant after a power cycle |
 | `MT-11` | pass with note | Google fabric removed, then Delete: `0` fabrics, Wi-Fi erased, window, `LOCAL`; the removal lines were not captured because the monitor was opened later |
+
+### Run 2026-11-28 (M5)
+
+| Field | Value |
+|---|---|
+| Date | 2026-11-28 |
+| Firmware | `feat/m5-measurement-in-matter`, built via the `esp-idf` MCP; ESP-IDF 6.1, ESP-Matter 1.6.1, `esp32c6` |
+| Board | ESP32-C6 development board, MAC `40:4C:CA:57:EC:7C` (`PSMD-DEV-404CCA57EC7C`) |
+| Plan | `MV-01`–`MV-07` |
+| Result | 7 pass |
+
+| Case | Result | Note |
+|---|---|---|
+| `MV-01` | pass | Flash erased first; `Commissioning complete` over BLE from the Companion app, two `Fabric`s (Google `0x6006`, HA `Matter Server` `0xFFF1`), `OPERATIONAL`; the switch and seven measurement entities appear in Home Assistant, none unavailable |
+| `MV-02` | pass | `Output State = OFF`: `V=0 … F=0`, seven entities at 0 |
+| `MV-03` | pass | `Output State = ON`: 230 V, 0.87 A, 180 W, 200 VA, 87.15 var, 0.90, 50 Hz; a switch-on shorter than one 5 s MU cycle shows no new values (expected, `TBD-C11`) |
+| `MV-04` | pass | `psmd_measure` lines 5000 ms apart and `IM:ReportData` (226–243 B) to the `Matter Server` at 5000 ms, also when the value is unchanged; HA's `last_updated` does not move, which the plan allows |
+| `MV-05` | pass | `PAIRING` at 753 518 ms, silent until the timeout at 933 578 ms (exactly 180 s), then `OPERATIONAL` and values plus reports back at 936 548 ms |
+| `MV-06` | pass | Matter Server node view: device types `0x010A` + `0x0510` on endpoint 1; `0x0090` with `ALTC`, `PowerMode = 2`, `NumberOfMeasurementTypes = 7`, the seven attributes and `FeatureMap = 2`; `0x009C` with `TREE`, `FeatureMap = 2`, no endpoint lists |
+| `MV-07` | pass | Restart (`RST`): `Fabrics at Power-up = 2`, `OPERATIONAL at Power-up`, no QR code, measurement and reports resume within 4.5 s; the simulated energy restarts at 0 (RAM, `TBD-12`) |
+
+Notes: the `Accuracy` entry is the placeholder for the MU calibration
+(`TBD-28`), and unplugging the monitor's USB cable does not power-cycle this
+board (it kept running); `RST` was used for `MV-07`. In Home Assistant the
+active power is under Sensors and the other six instantaneous values under
+Diagnostics; that is Home Assistant's own grouping (`TBD-C25`). The `Matter
+Server` node view showed the regulatory country code as `X`; the device stores
+only a two-character code, so it is the controller's `XX` placeholder
+(`TBD-C24`).
 
 A failed case is recorded as an open question or gap in
 [`../../docs/decisions.md`](../../docs/decisions.md) when it needs a decision, and the result of

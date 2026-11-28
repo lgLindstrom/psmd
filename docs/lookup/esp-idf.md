@@ -101,7 +101,7 @@ versions.
 | `Output State`, `Button`, `Operation Mode LED`, `Output State LED` | Peripherals API → GPIO & RTC GPIO | `api-reference/peripherals/` |
 | Blink patterns (`Slow Blink`, `Fast Blink`) | Peripherals API → LED Control (LEDC) | `api-reference/peripherals/` |
 | Timing, `Pairing Timeout`, `Reconnect` | System API → ESP Timer, System Time | `api-reference/system/` |
-| Measurement (`TBD-10`, `TBD-C11`) | Peripherals API → ADC, or an external measurement circuit over I2C/SPI/UART | `api-reference/peripherals/` |
+| Measurement (`TBD-C23`, `TBD-C11`) | Peripherals API → ADC, or an external measurement circuit over I2C/SPI/UART | `api-reference/peripherals/` |
 | Stored `Output State`, `Power-up` | Storage API → Non-Volatile Storage Library | `api-reference/storage/` |
 | Wi-Fi and provisioning (`TBD-C13`) | Networking APIs → Wi-Fi; Provisioning API | `api-reference/network/`, `api-reference/provisioning/` |
 | Matter endpoints and clusters | ESP-Matter, not ESP-IDF | `managed_components/espressif__esp_matter/components/` |
