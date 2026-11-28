@@ -282,6 +282,10 @@ Energy accumulates across `MC` power-up because `MU` owns it; whether it survive
 - [`manual.md` §4.4](manual.md) shows the code of the dev board as an example.
 - `Operation Mode` and transitions: §3–4. Measurement: §8.
 - All eight measured values are exposed (`TBD-C23`).
+- Home Assistant's Matter integration shows `ActivePower` as a primary sensor
+  and `Voltage`, `ActiveCurrent`, `ApparentPower`, `ReactivePower`, `Frequency`
+  and `PowerFactor` as diagnostic entities; energy is primary. This grouping is
+  Home Assistant's and does not change the values (`TBD-C25`).
 - `MC` uses the standard attributes in Electrical Power/Energy Measurement;
   Home Assistant's standard mapping is used. Correlation between values from
   the same sample happens at application level, not through a struct
@@ -345,7 +349,9 @@ features and are not used.
 
 Wi-Fi provisioning, reconnection and behavior when Home Assistant is
 unreachable are handled by ESP-Matter according to the Matter specification
-(`TBD-C13`).
+(`TBD-C13`). The regulatory country code is set by the `Commissioner`
+(`SetRegulatoryConfig` during `Commissioning`) and also limits the Wi-Fi
+channels, so it is configured on the controller and never in PSMD (`TBD-C24`).
 
 ## 14. Build environment and runtime
 

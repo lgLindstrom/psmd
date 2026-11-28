@@ -77,6 +77,11 @@ entity shows 230 V, 0.87 A, 180 W, 200 VA, 87.15 var, 0.90 and 50 Hz.
   simulated load never changes the state, so use `last_reported` (or the log)
   to see the 5 s cadence. `MV-04` fails only if the log stops or HA stops
   receiving reports.
+- Home Assistant lists `ActivePower` under **Sensors** and voltage, current,
+  apparent and reactive power, power factor and frequency under **Diagnostics**
+  on the device page. That is Home Assistant's own classification of the Matter
+  attributes (`TBD-C25`), not a PSMD deviation, and the entities work the same
+  in automations and history.
 - The entities may show `Unknown` until the first report after `Commissioning`;
   that is one 5 s cycle.
 - A device that still has a `Fabric` opens no commissioning window at

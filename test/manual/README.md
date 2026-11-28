@@ -173,7 +173,12 @@ lines:
 
 Notes: the `Accuracy` entry is the placeholder for the MU calibration
 (`TBD-28`), and unplugging the monitor's USB cable does not power-cycle this
-board (it kept running); `RST` was used for `MV-07`.
+board (it kept running); `RST` was used for `MV-07`. In Home Assistant the
+active power is under Sensors and the other six instantaneous values under
+Diagnostics; that is Home Assistant's own grouping (`TBD-C25`). The `Matter
+Server` node view showed the regulatory country code as `X`; the device stores
+only a two-character code, so it is the controller's `XX` placeholder
+(`TBD-C24`).
 
 A failed case is recorded as an open question or gap in
 [`../../docs/decisions.md`](../../docs/decisions.md) when it needs a decision, and the result of
