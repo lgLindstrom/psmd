@@ -21,7 +21,7 @@ their acceptance criteria are in [`../../docs/specification.md`](../../docs/spec
 | [`manual-power-up.md`](manual-power-up.md) | `Boot Mode`, the startup `Fast Blink`, `Output State = OFF` at `Power-up`, the `SerialNumber`, the onboarding code. | `PU-01`–`PU-05` | Run 2026-11-26, pass |
 | [`manual-local-control.md`](manual-local-control.md) | Button, `Press Threshold`, debounce, `Operation Mode` transitions, `Operation Mode LED`, `Output State` and its LED on GPIO1. | `LC-01`–`LC-10` | Run 2026-11-26; `LC-04`, `LC-07`, `LC-08` not run |
 | [`manual-matter.md`](manual-matter.md) | `Commissioning`, the identity Home Assistant shows, control from Home Assistant, reconnect, decommissioning, the `Matter Server` node, `Pairing Timeout`, removing the device while another administrator exists. | `MT-01`–`MT-11` | Run 2026-11-26; `MT-06`, `MT-07` not run |
-| [`manual-m5-measurement.md`](manual-m5-measurement.md) | The Electrical Sensor, the seven instantaneous values in Home Assistant, the 5 s reporting and the values across `Operation Mode` and `Output State`. | `MV-01`–`MV-07` | Not run |
+| [`manual-m5-measurement.md`](manual-m5-measurement.md) | The Electrical Sensor, the seven instantaneous values in Home Assistant, the 5 s reporting and the values across `Operation Mode` and `Output State`. | `MV-01`–`MV-07` | Run 2026-11-28, pass |
 | [`manual-m2-m3.md`](manual-m2-m3.md) | Historical: M2 and M3 as they were written and run. | `TC-01`–`TC-15` | Kept as the M2/M3 record; superseded by the three plans above |
 
 The two LEDs are covered: `Output State LED` is on the `Output State` line and
@@ -150,6 +150,30 @@ lines:
 | `MT-09` | pass | Window closed after 3 min; back to `OPERATIONAL`, LED solid, HA still works |
 | `MT-10` | pass | Reachable from Home Assistant after a power cycle |
 | `MT-11` | pass with note | Google fabric removed, then Delete: `0` fabrics, Wi-Fi erased, window, `LOCAL`; the removal lines were not captured because the monitor was opened later |
+
+### Run 2026-11-28 (M5)
+
+| Field | Value |
+|---|---|
+| Date | 2026-11-28 |
+| Firmware | `feat/m5-measurement-in-matter`, built via the `esp-idf` MCP; ESP-IDF 6.1, ESP-Matter 1.6.1, `esp32c6` |
+| Board | ESP32-C6 development board, MAC `40:4C:CA:57:EC:7C` (`PSMD-DEV-404CCA57EC7C`) |
+| Plan | `MV-01`–`MV-07` |
+| Result | 7 pass |
+
+| Case | Result | Note |
+|---|---|---|
+| `MV-01` | pass | Flash erased first; `Commissioning complete` over BLE from the Companion app, two `Fabric`s (Google `0x6006`, HA `Matter Server` `0xFFF1`), `OPERATIONAL`; the switch and seven measurement entities appear in Home Assistant, none unavailable |
+| `MV-02` | pass | `Output State = OFF`: `V=0 … F=0`, seven entities at 0 |
+| `MV-03` | pass | `Output State = ON`: 230 V, 0.87 A, 180 W, 200 VA, 87.15 var, 0.90, 50 Hz; a switch-on shorter than one 5 s MU cycle shows no new values (expected, `TBD-C11`) |
+| `MV-04` | pass | `psmd_measure` lines 5000 ms apart and `IM:ReportData` (226–243 B) to the `Matter Server` at 5000 ms, also when the value is unchanged; HA's `last_updated` does not move, which the plan allows |
+| `MV-05` | pass | `PAIRING` at 753 518 ms, silent until the timeout at 933 578 ms (exactly 180 s), then `OPERATIONAL` and values plus reports back at 936 548 ms |
+| `MV-06` | pass | Matter Server node view: device types `0x010A` + `0x0510` on endpoint 1; `0x0090` with `ALTC`, `PowerMode = 2`, `NumberOfMeasurementTypes = 7`, the seven attributes and `FeatureMap = 2`; `0x009C` with `TREE`, `FeatureMap = 2`, no endpoint lists |
+| `MV-07` | pass | Restart (`RST`): `Fabrics at Power-up = 2`, `OPERATIONAL at Power-up`, no QR code, measurement and reports resume within 4.5 s; the simulated energy restarts at 0 (RAM, `TBD-12`) |
+
+Notes: the `Accuracy` entry is the placeholder for the MU calibration
+(`TBD-28`), and unplugging the monitor's USB cable does not power-cycle this
+board (it kept running); `RST` was used for `MV-07`.
 
 A failed case is recorded as an open question or gap in
 [`../../docs/decisions.md`](../../docs/decisions.md) when it needs a decision, and the result of

@@ -78,7 +78,7 @@ updated.
 | **M2** (done 2026-11-26) | Pairing with Home Assistant | `Commissioning` over BLE into the Matter Server on the test network (`TBD-29`). | Home Assistant switches `Output State`; the device reconnects after a reboot; decommissioning works. |
 | **M3** (verified 2026-11-26) | Development board and local control | Board variants (`CONFIG_PSMD_BOARD`): the development board (`CONFIG_PSMD_BOARD_DEV`) has the button on GPIO3 (active low), the `Operation Mode LED` on GPIO2 (active high), and `Output State` on GPIO1 (active high) with the `Output State LED` on the same line; the production board is a placeholder whose pin map is open. Matter's device identity and mandatory attribute values (`TBD-30`), `Operation Mode`, transitions, button, LEDs and `Power-up`. No measurement in this increment (`M4`–`M6`). | Home Assistant shows PSMD's vendor, product and version attributes, and `Output State` follows the button and Home Assistant; the LED patterns and the 3 s `Press Threshold` in `manual.md` §5.2–§5.3 are reproducible on the dev board; `Output State = OFF` at `Power-up`. Decommissioning works as in [`../test/manual/manual-matter.md`](../test/manual/manual-matter.md), and the boot, button and LED behavior as in [`../test/manual/manual-power-up.md`](../test/manual/manual-power-up.md) and [`../test/manual/manual-local-control.md`](../test/manual/manual-local-control.md). Run 2026-11-26: 21 pass, 5 not run (`LC-04`, `LC-07`, `LC-08`, `MT-06`, `MT-07`); the vendor name needs a re-interview (`TBD-30`) and Identify has no visible reaction yet (`TBD-37`). See [`../test/manual/README.md`](../test/manual/README.md). |
 | **M4** (implemented, verified 2026-11-27) | Simulated `MU` | One interface for the `MU` (`psmd_mu_init`, `psmd_mu_read`) and a simulated backend (`CONFIG_PSMD_MU_SIM`). The simulated `MU` measures on its own 5 s cycle, independent of `Operation Mode`: a fixed load when `Output State` is `ON`, 0 instantaneous values when it is `OFF` (the simulated no-load case), and accumulated energy that also grows in `LOCAL`/`PAIRING`. `MC` reads and logs only in `OPERATIONAL`. | The simulated values appear in the log in `OPERATIONAL`; energy keeps growing across `LOCAL`/`PAIRING`; a host test covers the values and energy accumulation. |
-| **M5** (implemented 2026-11-27) | Measurement in Matter | Electrical Sensor endpoint, Electrical Power Measurement (all seven instantaneous values, `TBD-C23`) and Power Topology. | Home Assistant shows the values, they follow the simulator and are reported every 5 s. |
+| **M5** (implemented, verified 2026-11-28) | Measurement in Matter | Electrical Sensor endpoint, Electrical Power Measurement (all seven instantaneous values, `TBD-C23`) and Power Topology. | Home Assistant shows the values, they follow the simulator and are reported every 5 s. |
 | **M6** | Energy | Electrical Energy Measurement, `CumulativeEnergyImported`, `TBD-12`; reset from Home Assistant is deferred (`TBD-38`). | Home Assistant shows the energy increasing, and the behavior across `Power-up` follows the decision. Reset from Home Assistant is not part of this increment (`TBD-38`). |
 | **M7** | Real hardware | The `mu_i2c` backend against the MU interface (`TBD-28`), the pin map and the calibration (`GAP-02`), and the real `PU` replace the simulation. | The same tests pass on the real device; only the backend and the pin map changed. |
 
@@ -91,6 +91,21 @@ energy rose by 250 mWh per 5 s. Energy continued from 0 to 3500 mWh while
 `Operation Mode` was `LOCAL`, `OPERATIONAL` and `PAIRING`; the measurement log
 stopped in `PAIRING`. The test harness forced `OPERATIONAL` rather than reaching
 it through commissioning.
+
+**M5 result (2026-11-28):** verified on the dev board; all `MV-01`–`MV-07` in
+[`../test/manual/manual-m5-measurement.md`](../test/manual/manual-m5-measurement.md)
+passed. The Matter Server node view shows both device types on endpoint 1
+(`0x010A` and `0x0510`) with `0x0090` (`ALTC`, `PowerMode = 2`,
+`NumberOfMeasurementTypes = 7`, the seven attributes, `FeatureMap = 2`) and
+`0x009C` (`TREE`, `FeatureMap = 2`, no `AvailableEndpoints`/`ActiveEndpoints`).
+Home Assistant shows 230 V, 0.87 A, 180 W, 200 VA, 87.15 var, 0.90 and 50 Hz
+with the load on and zeros with it off; `IM:ReportData` goes out every 5000 ms,
+including while the value is unchanged. Both flows stop in `PAIRING` and resume
+within 5 s after the 180 s timeout, and again after a restart. Two `Fabric`s
+(Google `0x6006` and the HA `Matter Server` `0xFFF1`) came from the Android
+flow, as in `MT-01`. The `Accuracy` entry is a placeholder until the MU
+calibration (`TBD-28`); the simulated energy is in RAM and starts at 0 after a
+restart (`TBD-12`, M6).
 
 ## 5. Work items
 
