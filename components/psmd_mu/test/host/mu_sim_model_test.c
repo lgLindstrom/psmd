@@ -1,3 +1,7 @@
+/* Host test for the pure simulated-MU model: no IDF, so run.sh can compile it
+ * with a desktop compiler. Checks the fixed 180 W sample, 250 mWh per 5 s cycle
+ * with load, and that energy holds (and does not reset) without load. */
+
 #include <assert.h>
 #include <stdio.h>
 

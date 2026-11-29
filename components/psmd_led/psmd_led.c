@@ -22,6 +22,7 @@ static volatile psmd_led_pattern_t s_pattern = PSMD_LED_PATTERN_OFF;
 
 static void set_level(bool on)
 {
+    /* A pin of -1 means the board has no such LED; driving it is a no-op. */
     if (PSMD_MODE_LED_GPIO >= 0) {
         gpio_set_level(PSMD_MODE_LED_GPIO, on ? PSMD_MODE_LED_ON_LEVEL : !PSMD_MODE_LED_ON_LEVEL);
     }

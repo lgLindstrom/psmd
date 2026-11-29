@@ -1,8 +1,12 @@
 /* PSMD – Output State driver
  *
- * Drives the Output State line: the relay on/off, which stands in for the real
- * Power Unit until it exists (TBD-C18). The Output State LED is on the same
- * line, so there is no LED pin to drive.
+ * Owns `Output State`: the relay that switches the Load, and the Output State
+ * LED that sits on the same signal. Until the real Power Unit (`PU`) exists it
+ * is a GPIO on the dev board (`TBD-C18`), so "driving Output State" is one pin.
+ * The module only writes the pin and remembers the value; the policy (button,
+ * Matter) lives in psmd_mode and app_main.
+ *
+ * `Output State` is always OFF at `Power-up` (`Power-loss Recovery`, `TBD-C7`).
  */
 
 #pragma once
@@ -15,16 +19,19 @@
 extern "C" {
 #endif
 
-/** Configure the Output GPIO as an output and set Output State to OFF (`Power-loss Recovery`). */
+/** Configure the Output GPIO as an output and set Output State to OFF. Call
+ *  once, before anything can switch the Output. */
 esp_err_t psmd_output_init(void);
 
-/** Set Output State: drives the line, so the relay and the Output State LED follow. The last call wins: the button task and the Matter attribute callback both call it. */
+/** Set Output State: drives the line, so the relay and the Output State LED
+ *  follow. The last call wins; the button task and the Matter attribute
+ *  callback both call it, and Home Assistant is told by the caller. */
 esp_err_t psmd_output_set(bool on);
 
 /** The value last set, not a read of the pin. */
 bool psmd_output_get(void);
 
-/** Toggle the value last set. */
+/** Toggle the value last set and drive the line. Used by a local Short Press. */
 esp_err_t psmd_output_toggle(void);
 
 #ifdef __cplusplus
