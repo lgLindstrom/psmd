@@ -1,7 +1,8 @@
 /* PSMD – Matter Controller
  *
  * One endpoint, On/Off Plug-in Unit (0x010A) with an Electrical Sensor
- * (0x0510) for M5. OnOff mirrors Output State in both directions; Operation
+ * (0x0510). M5: Electrical Power Measurement (seven instantaneous values);
+ * M6: Electrical Energy Measurement `CumulativeEnergyImported`. OnOff mirrors Output State in both directions; Operation
  * Mode, the button and the LEDs are the local Power Unit simulation until the
  * real hardware exists (M3). The Measurement Unit is simulated behind psmd_mu
  * until M7.
@@ -17,6 +18,7 @@
 
 #include <esp_matter.h>
 #include <esp_matter_data_model_provider.h>
+#include <app/clusters/electrical-energy-measurement-server/electrical-energy-measurement-server.h>
 #include <app/clusters/electrical-power-measurement-server/ElectricalPowerMeasurementDelegate.h>
 #include <platform/CHIPDeviceLayer.h>
 #include <platform/ConfigurationManager.h>
@@ -42,6 +44,9 @@ using namespace esp_matter::attribute;
 using namespace chip::app::Clusters;
 
 static uint16_t s_endpoint_id;  /* The one endpoint; OnOff reports go to it. */
+
+/* EnergyMeasurementStruct.Energy constraint 0…2^62-1 mWh; used for `Accuracy`. */
+constexpr int64_t kMaxEnergyMwh = 0x3FFFFFFFFFFFFFFF;
 
 static void print_onboarding_codes(void)
 {
@@ -209,6 +214,14 @@ static void report_measurement(const psmd_measurement_t *sample)
         data_model::provider::get_instance().ReportAttributeChanged(
             chip::app::AttributePathParams(s_endpoint_id, ElectricalPowerMeasurement::Id, id));
     }
+
+    /* M6: `CumulativeEnergyImported` = EnergyMeasurementStruct{ Energy = mWh },
+     * the accumulated energy owned by the MU (`TBD-C22`); no exported energy,
+     * no reset (`TBD-38` deferred). Optional timestamps are omitted. */
+    ElectricalEnergyMeasurement::Structs::EnergyMeasurementStruct::Type energy{};
+    energy.energy = sample->energy_mwh;
+    chip::app::DataModel::Nullable<ElectricalEnergyMeasurement::Structs::EnergyMeasurementStruct::Type> imported(energy);
+    ElectricalEnergyMeasurement::NotifyCumulativeEnergyMeasured(s_endpoint_id, imported, chip::app::DataModel::NullNullable);
 }
 
 /* The Electrical Sensor shares the endpoint with the On/Off Plug-in Unit
@@ -223,6 +236,10 @@ static void add_electrical_sensor(endpoint_t *endpoint)
     config.with_electrical_power_measurement().feature_flags =
         cluster::electrical_power_measurement::feature::alternating_current::get_id();
     config.with_electrical_power_measurement().delegate = &delegate;
+    // M6: Electrical Energy Measurement, accumulated energy imported by the load.
+    config.with_electrical_energy_measurement().feature_flags =
+        cluster::electrical_energy_measurement::feature::imported_energy::get_id() |
+        cluster::electrical_energy_measurement::feature::cumulative_energy::get_id();
     ESP_ERROR_CHECK(endpoint::electrical_sensor::add(endpoint, &config));
 
     cluster_t *power_cluster = cluster::get(endpoint, ElectricalPowerMeasurement::Id);
@@ -394,6 +411,31 @@ extern "C" void app_main()
 
     ESP_ERROR_CHECK(esp_matter::start(app_event_cb));
     store_serial_number();
+
+    /* `Accuracy` is mandatory in Electrical Energy Measurement; one range is
+     * required. Values are placeholders until MU calibration (`TBD-28`, `GAP-02`),
+     * `MeasurementType` = ElectricalEnergy, range 0…2^62-1 mWh.
+     * shortcut: no accuracy data from the MU; refine with real calibration. */
+    static ElectricalEnergyMeasurement::Structs::MeasurementAccuracyRangeStruct::Type energy_accuracy_range{};
+    energy_accuracy_range.rangeMin = 0;
+    energy_accuracy_range.rangeMax = kMaxEnergyMwh;
+    static ElectricalEnergyMeasurement::Structs::MeasurementAccuracyStruct::Type energy_accuracy{};
+    energy_accuracy.measurementType = ElectricalEnergyMeasurement::MeasurementTypeEnum::kElectricalEnergy;
+    energy_accuracy.measured = true;
+    energy_accuracy.minMeasuredValue = 0;
+    energy_accuracy.maxMeasuredValue = kMaxEnergyMwh;
+    energy_accuracy.accuracyRanges =
+        chip::Span<const ElectricalEnergyMeasurement::Structs::MeasurementAccuracyRangeStruct::Type>(
+            &energy_accuracy_range, 1);
+    CHIP_ERROR accuracy_err;
+    {
+        // `SetMeasurementAccuracy` notifies attribute listeners; needs the stack lock (see `report_measurement`).
+        lock::ScopedChipStackLock energy_lock(portMAX_DELAY);
+        accuracy_err = ElectricalEnergyMeasurement::SetMeasurementAccuracy(s_endpoint_id, energy_accuracy);
+    }
+    if (accuracy_err != CHIP_NO_ERROR) {
+        ESP_LOGE(TAG, "SetMeasurementAccuracy: %" CHIP_ERROR_FORMAT, accuracy_err.Format());
+    }
 
     // Power-loss Recovery: OnOff is non-volatile and esp-matter restores the
     // stored value at Power-up, so Output State is set to OFF again.

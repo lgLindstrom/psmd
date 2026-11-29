@@ -2,7 +2,8 @@
  *
  * The values are in the units Matter uses, so neither MC nor the reporting
  * code has to scale them. Seven values are instantaneous; `energy_mwh` is the
- * only accumulated value and is owned by the MU (TBD-C22).
+ * only accumulated value, owned by the MU (TBD-C22) and kept across power
+ * loss (TBD-12).
  */
 
 #pragma once
