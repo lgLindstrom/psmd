@@ -3,15 +3,7 @@
 **Power Switch and Measurement Device (PSMD)**
 
 > Status: Utkast. Avsnitt markerade med `[...]` behöver fyllas i när produktens
-> funktioner och beteende är fastställda. Öppna frågor och varifrån de kommer
-> samlas i [`decisions.md`](decisions.md).
->
-> **Äger:** användarens väg genom produkten – komma igång, användning,
-> felsökning och tekniska data.
-> **Läs vid behov:**
-> [`specification.md`](specification.md) för exakt
-> beteende och [`decisions.md`](decisions.md) för värden som
-> ännu är `[...]`.
+> funktioner och beteende är fastställda.
 
 ## 1. Om denna handbok
 
@@ -25,7 +17,7 @@ administratörer] och förutsätter [förkunskaper, t.ex. inga särskilda
 förkunskaper].
 
 Begrepp som `Operation Mode` och `Output State` skrivs med sina engelska
-mjukvarutermer och förklaras i ordlistan (avsnitt 10).
+mjukvarutermer.
 
 - **Version:** [dokumentversion]
 - **Gäller produktversion:** [hårdvaruversion / mjukvaruversion]
@@ -38,9 +30,9 @@ styra. Med PSMD kan du:
 
 - **Slå på och stänga av** ansluten utrustning – lokalt eller via Home Assistant.
 - **Mäta spänning och ström** i den anslutna utrustningen (värdena visas i `OPERATIONAL`).
-- **Följa effekt och energiförbrukning** över tid i Home Assistant (se avsnitt 6).
+- **Följa effekt och energiförbrukning** över tid i Home Assistant.
 - **Integrera med Home Assistant** via Matter för automationer och gemensam
-  styrning (se avsnitt 4.4).
+  styrning.
 
 PSMD består av en hårdvaruenhet (själva pluggen) och en mjukvarudel som används
 för att styra och läsa av enheten.
@@ -115,18 +107,14 @@ PSMD fungerar direkt efter anslutning och kräver ingen molntjänst. Vid första
 `Power-up` startar enheten i `LOCAL`.
 
 Prova kort tryck på knappen (`Short Press`) och kontrollera att utgången växlar.
-Fullständig styrningsreferens finns i avsnitt 6.1 och mätvärden i avsnitt 6.3.
 
 ### 4.4 Ansluta till Home Assistant via Matter
 
 1. Håll knappen intryckt (`Long Press`, > 3 s) tills `Operation Mode LED` börjar
    blinka långsamt. Enheten är nu i `PAIRING`.
 2. Öppna Home Assistant, välj att lägga till en enhet via Matter och följ
-   instruktionerna i Home Assistant. Ange parkopplingskoden från PSMD; QR-kod
-   finns i avsnitt 11.1.
+   instruktionerna i Home Assistant. Ange parkopplingskoden från PSMD.
 
-Fullständig parkoppling finns i avsnitt 6.4; driftlägen i avsnitt 6.1 och
-mätvärden i avsnitt 6.3.
 
 ## 5. Översikt av hårdvara och mjukvara
 
@@ -139,7 +127,7 @@ PSMD har två anslutningar:
 
 På enheten finns dessutom:
 
-- en **knapp** för lokal manövrering och `Operation Mode` (se avsnitt 6.1).
+- en **knapp** för lokal manövrering och `Operation Mode`.
 - **`Operation Mode LED`** (LED1) som visar `Operation Mode`,
 - **`Output State LED`** (LED2) som visar om utgången är `ON` eller `OFF`.
 
@@ -173,10 +161,7 @@ tänd / 0,25 s släckt), både i `LOCAL` och `OPERATIONAL`. Därefter släckt i
 2 Hz och `Slow Blink` 0,5 Hz. Endast `Operation Mode LED` skiljer driftlägena
 åt; `Output State LED` visar bara utgången.
 
-Första snabbtest i lokalt läge beskrivs i avsnitt 4.3. `Pairing Timeout`
-finns i avsnitt 6.4.
-
-Termerna förklaras i [ordlistan](glossary.md). Beteendet vid `Power-up` i
+Beteendet vid `Power-up` i
 `OPERATIONAL` när Home Assistant inte nås är ännu inte fastställt – ska
 undersökas mot Matter-standarden.
 
@@ -202,9 +187,8 @@ Mätvärdena uppdateras var 5:e sekund.
 
 ### 6.4 Matter-parkoppling
 
-Detta kapitel beskriver att ansluta PSMD när ingen befintlig parkoppling ska
-användas. Hur en redan befintlig parkoppling tas bort hanteras separat under
-`Decommissioning`.
+Detta kapitel beskriver hur du ansluter PSMD till Home Assistant för första
+gången. Ingen tidigare parkoppling har skett.
 
 **På PSMD:**
 
@@ -212,8 +196,7 @@ användas. Hur en redan befintlig parkoppling tas bort hanteras separat under
 2. Håll knappen intryckt (`Long Press`, > 3 s) tills `Operation Mode LED`
    blinkar långsamt (1 s tänd / 1 s släckt). Enheten är i `PAIRING` och
    parningsfönstret är öppet.
-3. PSMD tillhandahåller parkopplingskoden: QR-koden i avsnitt 11.1 eller den
-   manuella koden.
+3. PSMD tillhandahåller parkopplingskoden: QR-koden eller den manuella koden.
 4. Under `PAIRING` har `Short Press` ingen effekt på utgången.
 
 **I Home Assistant:** starta parkopplingen.
@@ -228,13 +211,9 @@ användas. Hur en redan befintlig parkoppling tas bort hanteras separat under
 - Avbryt `PAIRING` med `Long Press` (> 3 s): parningsfönstret stängs och
   enheten går tillbaka till `LOCAL`.
 
-**Redan parkopplad:**
+### 6.5 Avregistrering
 
-Om PSMD redan är parkopplat (`OPERATIONAL`), är `Long Press` inte samma sak
-som att ta bort en befintlig parkoppling. `Long Press` kan öppna ett nytt
-`PAIRING`-fönster; `Decommissioning`/borttagning av parkopplingen hanteras
-separat. Exakt metod är inte fastställd (`TBD-C13`, `TBD-C21`, `TBD-35`,
-`TBD-39`).
+En befintlig parkoppling kan tas bort från PSMD. Metoden är inte fastställd.
 
 ## 7. Underhåll och skötsel
 
@@ -265,9 +244,8 @@ visar att enheten får spänning, och därefter visar den vilket driftläge enhe
 
 ## 10. Ordlista
 
-Fullständig terminologi med engelska mjukvarutermer finns i
-[`glossary.md`](glossary.md). Termerna är engelska eftersom de används
-oförändrade i programvara och dokumentation.
+Termerna är engelska eftersom de används oförändrade i programvara och
+dokumentation.
 
 | Term (EN) | Svenska | Kort förklaring |
 |---|---|---|
@@ -296,8 +274,7 @@ oförändrade i programvara och dokumentation.
 | [Miljö/Drifttemperatur] | [ ] |
 | Mätvärden: områden och enheter | [ ] |
 
-> Mätområden, upplösning och enheter för mätvärdena är inte fastställda
-> (`GAP-02`, `GAP-03` i [`decisions.md`](decisions.md)).
+> Mätområden, upplösning och enheter för mätvärdena är inte fastställda.
 
 ### 11.1 Parkopplingskod
 
