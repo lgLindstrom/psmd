@@ -85,8 +85,9 @@ Rules:
   `docs/glossary.md` is the source of truth: use the approved names
   `Operation Mode LED` and `Output State LED`, not `LED1`/`LED2`.
 - Use **Conventional Commits** and the simple GitHub Flow described in
-  `docs/README.md` §Workflow: short-lived branches from `main`, pull request,
-  merge, delete branch.
+  `docs/README.md` §Workflow: short-lived branches from `main`, a pull request
+  when someone else is involved, otherwise a direct merge into `main`, then
+  delete the branch.
 - Firmware code logs with the ESP-IDF macros and sets a per-module `TAG` that
   always starts with `psmd_` (`README.md` §Logging), and documents its API in
   the headers rather than in the `.c` files (`README.md` §Code documentation).

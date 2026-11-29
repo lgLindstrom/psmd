@@ -70,8 +70,9 @@ We use a simple **GitHub Flow** model:
 1. `main` is always the working version.
 2. Create a short-lived branch from `main`.
 3. Make the changes and commit according to the rules below.
-4. Open a pull request against `main`.
-5. Review, merge and delete the branch.
+4. If anyone else is involved (a reviewer, a co-author, another contributor),
+   open a pull request against `main`, review, merge and delete the branch.
+5. Otherwise merge the branch into `main` directly and delete it.
 
 We have no long-lived `develop`, `release` or `hotfix` branches. Everything
 goes through `main`.
