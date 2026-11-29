@@ -81,7 +81,7 @@ Rules:
   in Swedish. The Swedish column in `docs/glossary.md` is the wording the manual
   is written from; it is the one place where Swedish belongs outside the manual.
 - Software terms are always English, so that a term can be used unchanged as an
-  identifier in C, in the specification and in the manual's glossary link.
+  identifier in C, in the specification and in the manual.
   `docs/glossary.md` is the source of truth: use the approved names
   `Operation Mode LED` and `Output State LED`, not `LED1`/`LED2`.
 - Use **Conventional Commits** and the simple GitHub Flow described in
@@ -95,6 +95,14 @@ Rules:
 - Placeholders look like `[text]`. Do **not** invent values to fill them. If a
   fact is unknown or undecided, leave the placeholder and add or update an entry
   in `docs/decisions.md` with a source ID.
+- `docs/manual.md` is a user manual for the intended end product and contains
+  **no references to the project**: no links or pointers to `decisions.md`,
+  `glossary.md`, `specification.md`, `docs/…`, `TBD-*`/`GAP-*`/`K*` IDs, and no
+  cross-references to other manual sections. The placeholder stays in
+  `docs/manual.md`; the unknown is still recorded separately in
+  `docs/decisions.md` with a source ID (not linked from the manual).
+  `docs/glossary.md` stays the source of truth for term names and
+  `docs/specification.md` stays derived from `docs/manual.md`.
 - When a question in `docs/decisions.md` is decided, move it to “Decided
   questions” and apply the decision in the relevant document.
 

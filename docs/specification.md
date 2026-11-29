@@ -73,22 +73,22 @@ Home Assistant and the `Matter Server` are outside PSMD and are responsible for
 
 | `Operation Mode` | Description | `Operation Mode LED` | Manual |
 |---|---|---|---|
-| **`LOCAL`** | Default mode at the first `Power-up`. No connection to Home Assistant. `Short Press` toggles `Output State`. | Fast blink for 5 s at `Power-up`, then off. | [manual.md §5.3](manual.md) |
-| **`PAIRING`** | A commissioning window is open: after a `Long Press`, or when the last `Fabric` is removed. The device is available for Matter `Commissioning`. `Short Press` has no effect. | Slow blink. | [manual.md §5.3](manual.md) |
-| **`OPERATIONAL`** | The device belongs to a `Fabric` and can be controlled from Home Assistant. `Short Press` toggles `Output State`. | Fast blink for 5 s at `Power-up`, then solid. | [manual.md §5.3](manual.md) |
+| **`LOCAL`** | Default mode at the first `Power-up`. No connection to Home Assistant. `Short Press` toggles `Output State`. | Fast blink for 5 s at `Power-up`, then off. | [manual.md §6.1](manual.md) |
+| **`PAIRING`** | A commissioning window is open: after a `Long Press`, or when the last `Fabric` is removed. The device is available for Matter `Commissioning`. `Short Press` has no effect. | Slow blink. | [manual.md §6.1](manual.md) |
+| **`OPERATIONAL`** | The device belongs to a `Fabric` and can be controlled from Home Assistant. `Short Press` toggles `Output State`. | Fast blink for 5 s at `Power-up`, then solid. | [manual.md §6.1](manual.md) |
 
 ## 4. Transitions
 
 | From | Event | To | Comment | Manual |
 |---|---|---|---|---|
-| – | `Power-up`, first time | `LOCAL` | Default mode; pairing starts with `Long Press`. | [manual.md §5.3](manual.md) |
-| – | `Power-up`, previously connected | `OPERATIONAL` | Behavior when Home Assistant is unreachable is handled by ESP-Matter (`TBD-C13`). | [manual.md §5.3](manual.md) |
-| `LOCAL` | `Long Press` | `PAIRING` | | [manual.md §5.3](manual.md) |
-| `PAIRING` | Successful `Commissioning` | `OPERATIONAL` | The device is added to a `Fabric`. | [manual.md §5.3](manual.md) |
+| – | `Power-up`, first time | `LOCAL` | Default mode; pairing starts with `Long Press`. | [manual.md §6.1](manual.md) |
+| – | `Power-up`, previously connected | `OPERATIONAL` | Behavior when Home Assistant is unreachable is handled by ESP-Matter (`TBD-C13`). | [manual.md §6.1](manual.md) |
+| `LOCAL` | `Long Press` | `PAIRING` | | [manual.md §6.1](manual.md) |
+| `PAIRING` | Successful `Commissioning` | `OPERATIONAL` | The device is added to a `Fabric`. | [manual.md §6.1](manual.md) |
 | `PAIRING` | `Pairing Timeout` or failed connection | `OPERATIONAL` or `LOCAL` | `OPERATIONAL` when a `Fabric` remains, otherwise `LOCAL`. `Pairing Timeout` is 3 min; verification against ESP-Matter/Matter is open (`TBD-C13`). | [manual.md §4.4](manual.md) |
-| `PAIRING` | `Long Press` | `LOCAL` | `Decommissioning`: the window closes and the device factory-resets (`TBD-C21`). | [manual.md §5.3](manual.md) |
+| `PAIRING` | `Long Press` | `LOCAL` | `Decommissioning`: the window closes and the device factory-resets (`TBD-C21`). | [manual.md §6.1](manual.md) |
 | `OPERATIONAL` | The last `Fabric` is removed | `PAIRING` | The window opens again, the onboarding code is printed and the Wi-Fi credentials are erased (`TBD-C21`, `TBD-36`). | [manual.md §4.4](manual.md) |
-| `OPERATIONAL` | `Long Press` | `PAIRING` | | [manual.md §5.3](manual.md) |
+| `OPERATIONAL` | `Long Press` | `PAIRING` | | [manual.md §6.1](manual.md) |
 
 `Short Press` never changes `Operation Mode`; it only toggles `Output State` in
 `LOCAL` and `OPERATIONAL`.
@@ -108,9 +108,9 @@ fail-safe gives `LOCAL` (`TBD-34`).
 
 | Event | Definition | Behavior | Manual |
 |---|---|---|---|
-| **`Short Press`** | Press ≤ 3 s. | Toggles `Output State` in `LOCAL` and `OPERATIONAL`. No effect in `PAIRING`. | [manual.md §5.2](manual.md) |
-| **`Long Press`** | Press > 3 s. | Changes `Operation Mode` according to the table above. | [manual.md §5.2](manual.md) |
-| **`Press Threshold`** | 3 s. | Boundary between `Short Press` and `Long Press`. | [manual.md §5.3](manual.md) |
+| **`Short Press`** | Press ≤ 3 s. | Toggles `Output State` in `LOCAL` and `OPERATIONAL`. No effect in `PAIRING`. | [manual.md §6.1](manual.md) |
+| **`Long Press`** | Press > 3 s. | Changes `Operation Mode` according to the table above. | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) |
+| **`Press Threshold`** | 3 s. | Boundary between `Short Press` and `Long Press`. | [manual.md §6.1](manual.md) |
 
 The production board's debounce and exact reading of the button are not decided
 (`GAP-02`). The development board reads the button with a 30 ms debounce and the
@@ -120,8 +120,8 @@ GPIO's internal pull-up (`TBD-C20`).
 
 | LED | Behavior | Manual |
 |---|---|---|
-| **`Operation Mode LED`** (`LED1`) | Shows `Operation Mode`: fast blink for 5 s at `Power-up` (both `LOCAL` and `OPERATIONAL`), off in `LOCAL`, slow blink in `PAIRING`, solid in `OPERATIONAL`. | [manual.md §5.2](manual.md) |
-| **`Output State LED`** (`LED2`) | Mirrors `Output State`: on when `ON`, off when `OFF`, independent of `Operation Mode`. It is on the `Output State` line, so it has no pin of its own. | [manual.md §5.2](manual.md) |
+| **`Operation Mode LED`** (`LED1`) | Shows `Operation Mode`: fast blink for 5 s at `Power-up` (both `LOCAL` and `OPERATIONAL`), off in `LOCAL`, slow blink in `PAIRING`, solid in `OPERATIONAL`. | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) |
+| **`Output State LED`** (`LED2`) | Mirrors `Output State`: on when `ON`, off when `OFF`, independent of `Operation Mode`. It is on the `Output State` line, so it has no pin of its own. | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) |
 
 | Pattern | On / off | Frequency |
 |---|---|---|
@@ -133,7 +133,7 @@ GPIO's internal pull-up (`TBD-C20`).
 Both LEDs are off when PSMD has no power; the fast blink at `Power-up` is the
 only indication that the device is powered.
 
-Source: [manual.md §5.2](manual.md), [manual.md §8](manual.md).
+Source: [manual.md §5.1](manual.md), [manual.md §6.1](manual.md), [manual.md §8](manual.md).
 
 The development board has both LEDs (`TBD-C20`). The `Output State LED` is on the
 `Output State` line and has no pin of its own, so it shows the state and follows
@@ -153,7 +153,7 @@ the relay; `Output State` is also observed in Home Assistant and in the log
   energy is owned by `MU` (`TBD-C22`).
 - `Factory Reset` is handled by ESP-Matter (`TBD-C13`).
 
-Source: [manual.md §4.2](manual.md), [manual.md §5.3](manual.md), [manual.md §6.1](manual.md).
+Source: [manual.md §4.2](manual.md), [manual.md §6.1](manual.md), [manual.md §6.2](manual.md).
 
 ## 8. Measurement
 
@@ -195,7 +195,7 @@ instantaneous values are reported every 5 s in `OPERATIONAL`, whether or not
 they changed. Field names, scaling and the mapping to the Matter attributes are
 in §11.
 
-Source: [manual.md §6.2](manual.md).
+Source: [manual.md §6.3](manual.md).
 
 ## 9. Local and external control
 
@@ -214,14 +214,14 @@ specification in this document.
 
 | ID | Requirement | Source | Acceptance criterion | Spec | Manual | Test | Status |
 |---|---|---|---|---|---|---|---|
-| REQ-F-001 | `Short Press` shall toggle `Output State` in `LOCAL` and `OPERATIONAL`. | K1 | The output toggles on a press ≤ 3 s. | §5 | [manual.md §5.2](manual.md) [manual.md §6.1](manual.md) | [ ] | Confirmed |
-| REQ-F-002 | `Long Press` shall change `Operation Mode` according to the specification. | K1 | `LOCAL`/`OPERATIONAL` → `PAIRING`; `PAIRING` → `LOCAL`. | §4–5 | [manual.md §5.2](manual.md) [manual.md §5.3](manual.md) | [ ] | Confirmed |
-| REQ-F-003 | `Output State` shall always be `OFF` at `Power-up`. | K1 | The output is `OFF` after every power-up. | §7 | [manual.md §4.2](manual.md) [manual.md §5.3](manual.md) | [ ] | Confirmed |
-| REQ-F-004 | `MU` shall measure continuously, independent of `Operation Mode`; `MC` shall read and report measured values only in `OPERATIONAL`. | K1 | Measured values continue to change in `LOCAL` and `PAIRING`, and no measured values are published there. | §8 | [manual.md §6.2](manual.md) | [ ] | Confirmed |
-| REQ-F-005 | `Operation Mode LED` and `Output State LED` shall follow the specified patterns. | K1 | Blink and light patterns match the specification. | §6 | [manual.md §5.2](manual.md) | [ ] | Confirmed |
+| REQ-F-001 | `Short Press` shall toggle `Output State` in `LOCAL` and `OPERATIONAL`. | K1 | The output toggles on a press ≤ 3 s. | §5 | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) | [ ] | Confirmed |
+| REQ-F-002 | `Long Press` shall change `Operation Mode` according to the specification. | K1 | `LOCAL`/`OPERATIONAL` → `PAIRING`; `PAIRING` → `LOCAL`. | §4–5 | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) | [ ] | Confirmed |
+| REQ-F-003 | `Output State` shall always be `OFF` at `Power-up`. | K1 | The output is `OFF` after every power-up. | §7 | [manual.md §4.2](manual.md) [manual.md §6.2](manual.md) | [ ] | Confirmed |
+| REQ-F-004 | `MU` shall measure continuously, independent of `Operation Mode`; `MC` shall read and report measured values only in `OPERATIONAL`. | K1 | Measured values continue to change in `LOCAL` and `PAIRING`, and no measured values are published there. | §8 | [manual.md §6.3](manual.md) | [ ] | Confirmed |
+| REQ-F-005 | `Operation Mode LED` and `Output State LED` shall follow the specified patterns. | K1 | Blink and light patterns match the specification. | §6 | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) | [ ] | Confirmed |
 | REQ-F-006 | `LOCAL` shall work without a cloud service or an internet connection, and without sending data outside the local network. | K1 | With the network disabled, `Short Press` still toggles `Output State`. | §2, §9 | [manual.md §2.1](manual.md) [manual.md §4.3](manual.md) | [ ] | Confirmed |
-| REQ-F-007 | Measured values shall be computed and reported also when no `Load` is connected. | K1 | Instantaneous values are reported as 0 with no load in `OPERATIONAL`; accumulated energy keeps its value. | §8 | [manual.md §6.2](manual.md) [manual.md §8](manual.md) | [ ] | Confirmed |
-| REQ-F-008 | Accumulated energy shall be owned by `MU` and continue independently of `Operation Mode` and `MC` power-up. | K1 | Energy grows while `MC` is in `LOCAL`/`PAIRING` and does not reset on an `MC` restart. | §8 | [manual.md §6.2](manual.md) | [ ] | Confirmed |
+| REQ-F-007 | Measured values shall be computed and reported also when no `Load` is connected. | K1 | Instantaneous values are reported as 0 with no load in `OPERATIONAL`; accumulated energy keeps its value. | §8 | [manual.md §6.3](manual.md) [manual.md §8](manual.md) | [ ] | Confirmed |
+| REQ-F-008 | Accumulated energy shall be owned by `MU` and continue independently of `Operation Mode` and `MC` power-up. | K1 | Energy grows while `MC` is in `LOCAL`/`PAIRING` and does not reset on an `MC` restart. | §8 | [manual.md §6.3](manual.md) | [ ] | Confirmed |
 
 Non-functional requirements and concrete acceptance tests tied to each
 requirement are still missing; see the gap in [`decisions.md`](decisions.md).

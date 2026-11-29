@@ -30,9 +30,9 @@ software. Approved abbreviations where they fit: **`Mode LED`** and
 | Term (EN) | Swedish (manual.md) | Definition | Status |
 |---|---|---|---|
 | **Operation Mode** | Driftläge | The overall state of the device: `LOCAL`, `PAIRING` or `OPERATIONAL`. | Confirmed |
-| **`LOCAL`** (Local Mode) | Lokalt läge | Default mode at the first `Power-up`; no connection to Home Assistant. See `manual.md` §5.3. | Confirmed |
-| **`PAIRING`** (Pairing Mode) | Parkopplingsläge | Mode where the device is available for Matter `Commissioning`. See `manual.md` §5.3. | Confirmed |
-| **`OPERATIONAL`** (Operational Mode) | Anslutet läge | Mode after a successful Matter `Commissioning`; the device belongs to a `Fabric` and can be controlled from Home Assistant. See `manual.md` §5.3. | Confirmed |
+| **`LOCAL`** (Local Mode) | Lokalt läge | Default mode at the first `Power-up`; no connection to Home Assistant. See `manual.md` §6.1. | Confirmed |
+| **`PAIRING`** (Pairing Mode) | Parkopplingsläge | Mode where the device is available for Matter `Commissioning`. See `manual.md` §6.1. | Confirmed |
+| **`OPERATIONAL`** (Operational Mode) | Anslutet läge | Mode after a successful Matter `Commissioning`; the device belongs to a `Fabric` and can be controlled from Home Assistant. See `manual.md` §6.1. | Confirmed |
 
 ### Controls and Indicators
 
@@ -42,8 +42,8 @@ software. Approved abbreviations where they fit: **`Mode LED`** and
 | **Short Press** | Kort tryck | Press ≤ 3 s. | Confirmed |
 | **Long Press** | Långt tryck | Press > 3 s. | Confirmed |
 | **Press Threshold** | Trycktröskel | 3 s – the boundary between `Short Press` and `Long Press`. | Confirmed |
-| **`Operation Mode LED`** | Lägeslysdiod | Shows `Operation Mode`; also called `LED1`. See `manual.md` §5.2. | Confirmed |
-| **`Output State LED`** | Utgångslysdiod | Mirrors `Output State`; also called `LED2`. See `manual.md` §5.2. | Confirmed |
+| **`Operation Mode LED`** | Lägeslysdiod | Shows `Operation Mode`; also called `LED1`. See `manual.md` §5.1. | Confirmed |
+| **`Output State LED`** | Utgångslysdiod | Mirrors `Output State`; also called `LED2`. See `manual.md` §5.1. | Confirmed |
 | **Slow Blink** | Långsamt blink | 1 s on / 1 s off (0.5 Hz). | Confirmed |
 | **Fast Blink** | Snabbt blink | 0.25 s on / 0.25 s off (2 Hz). | Confirmed |
 | **Solid** | Fast sken | An LED that is on without blinking. | Confirmed |
@@ -79,7 +79,7 @@ software. Approved abbreviations where they fit: **`Mode LED`** and
 
 ### Measurement
 
-The behavior is in `manual.md` §6.2.
+The behavior is in `manual.md` §6.3.
 
 | Term (EN) | Swedish (manual.md) | Definition | Status |
 |---|---|---|---|
