@@ -173,7 +173,7 @@ its value.
 | Reactive power | Instantaneous | Decided as a measured value. |
 | Phase delay (`phase_delay`) | Instantaneous | Decided as a measured value; reported as `PowerFactor` in percent100ths (`TBD-C10`, `TBD-C19`). |
 | Frequency | Instantaneous | Decided as a measured value and exposed (`TBD-C23`). |
-| Energy | Accumulated | Decided as a measured value; owned by `MU`. It continues across `MC` power-up; across `MU` power loss it is open (`TBD-12`). Reset from Home Assistant is open (`TBD-38`). |
+| Energy | Accumulated | Decided as a measured value; owned by `MU`. It continues across `MC` power-up and across `MU` power loss (`TBD-12`). Reset from Home Assistant is open (`TBD-38`). |
 
 The measurement is performed by **MU** at a fixed `Measurement Interval` of
 **5 s** (`TBD-C11`); all 8 measured values are sampled synchronously (the same
@@ -221,7 +221,7 @@ specification in this document.
 | REQ-F-005 | `Operation Mode LED` and `Output State LED` shall follow the specified patterns. | K1 | Blink and light patterns match the specification. | §6 | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) | [ ] | Confirmed |
 | REQ-F-006 | `LOCAL` shall work without a cloud service or an internet connection, and without sending data outside the local network. | K1 | With the network disabled, `Short Press` still toggles `Output State`. | §2, §9 | [manual.md §2.1](manual.md) [manual.md §4.3](manual.md) | [ ] | Confirmed |
 | REQ-F-007 | Measured values shall be computed and reported also when no `Load` is connected. | K1 | Instantaneous values are reported as 0 with no load in `OPERATIONAL`; accumulated energy keeps its value. | §8 | [manual.md §6.3](manual.md) [manual.md §8](manual.md) | [ ] | Confirmed |
-| REQ-F-008 | Accumulated energy shall be owned by `MU` and continue independently of `Operation Mode` and `MC` power-up. | K1 | Energy grows while `MC` is in `LOCAL`/`PAIRING` and does not reset on an `MC` restart. | §8 | [manual.md §6.3](manual.md) | [ ] | Confirmed |
+| REQ-F-008 | Accumulated energy shall be owned by `MU` and continue independently of `Operation Mode`, `MC` power-up and `MU` power loss (`TBD-12`). | K1 | Energy grows while `MC` is in `LOCAL`/`PAIRING`, does not reset on an `MC` restart, and `MU` restores its last value after a power loss. | §8 | [manual.md §6.3](manual.md) | [ ] | Confirmed |
 
 Non-functional requirements and concrete acceptance tests tied to each
 requirement are still missing; see the gap in [`decisions.md`](decisions.md).
@@ -264,7 +264,7 @@ in `TBD-C23`: all eight, with the seven instantaneous ones exposed by M5.
 
 Matter scales measured values in mV, mA, mW and mHz, while the data model
 specifies `int64` without a unit. The scaling has to be decided (`TBD-20`).
-Energy accumulates across `MC` power-up because `MU` owns it; whether it survives `MU` power loss is open (`TBD-12`).
+Energy accumulates across `MC` power-up and `MU` power loss because `MU` owns it and keeps its last value (`TBD-12`).
 
 ## 12. Matter and Home Assistant
 
@@ -388,8 +388,9 @@ channels, so it is configured on the controller and never in PSMD (`TBD-C24`).
   build until the protocol exists). The simulated `MU` measures on its own 5 s
   cycle and does not follow `Operation Mode`; it models a fixed load while
   `Output State` is `ON`, and 0 instantaneous values while it is `OFF`. Its
-  accumulator is in RAM, so a power cycle resets it; the real `MU` owns the
-  value across `MC` power-up (`TBD-12`). `MC` reads it only in `OPERATIONAL`.
+  accumulated energy is kept across a power cycle (`TBD-12`): the simulated
+  `MU` restores it from NVS, the real `MU` owns it across power loss; `MU`
+  owns it across `MC` power-up either way. `MC` reads it only in `OPERATIONAL`.
 - The Matter component recommends ESP-IDF v6.0.2; 6.1 is built and fits the
   partition, so the deviation is kept (`TBD-21`).
 - Firmware and application versions are stored according to the data model

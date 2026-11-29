@@ -183,7 +183,7 @@ Mätvärdena läses av i Home Assistant. Följande värden kan läsas av:
 - Frekvens
 - Energiförbrukning
 
-Mätvärdena uppdateras var 5:e sekund.
+Mätvärdena uppdateras var 5:e sekund. Energiförbrukningen lagras i PSMD och nollställs inte vid strömavbrott.
 
 ### 6.4 Matter-parkoppling
 

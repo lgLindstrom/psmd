@@ -90,6 +90,8 @@ entity shows 230 V, 0.87 A, 180 W, 200 VA, 87.15 var, 0.90 and 50 Hz.
   the `Matter Server` web UI before pairing, as in [`manual-matter.md`](manual-matter.md).
 - `PAIRING` lasts 3 min. Do not use `Long Press` to leave it: that
   decommissions the device (`MT-05`).
-- The simulator is in RAM only, so a power cycle restarts the values (and the
-  energy in M6). Only the energy across `Operation Mode` is a requirement
-  (`REQ-F-008`), not across `MC` power-up.
+- The instantaneous values are recomputed every cycle; accumulated energy is
+  owned by `MU`, kept across `Operation Mode`, `MC` power-up and power loss
+  (`REQ-F-008`, `TBD-12`, M6; see [`manual-m6-energy.md`](manual-m6-energy.md)).
+  `Output State = OFF` at `Power-up`, so instantaneous values are 0 until the
+  output is on again.
