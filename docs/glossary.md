@@ -94,7 +94,7 @@ The behavior is in `manual.md` §6.3.
 | **Reactive Power** | Reaktiv effekt | Power that oscillates between source and `Load` (var). | Proposed |
 | **Phase Delay** | Fasförskjutning | Phase shift between voltage and current. Reported as `PowerFactor` in percent100ths (`TBD-C10`, `TBD-C19`). | Proposed |
 | **Frequency** | Frekvens | Mains frequency (Hz). | Proposed |
-| **Energy** | Energiförbrukning | Accumulated consumption over time, owned by the `MU`. It continues across `MC` power-up; across `MU` power loss it is open (`TBD-12`). Reset from Home Assistant is open (`TBD-38`). Reported in mWh. | Proposed |
+| **Energy** | Energiförbrukning | Accumulated consumption over time, owned by the `MU`. It continues across `MC` power-up and across `MU` power loss (`TBD-12`). Reset from Home Assistant is open (`TBD-38`). Reported in mWh. | Proposed |
 
 ## Internal terms
 

@@ -22,11 +22,12 @@ their acceptance criteria are in [`../../docs/specification.md`](../../docs/spec
 | [`manual-local-control.md`](manual-local-control.md) | Button, `Press Threshold`, debounce, `Operation Mode` transitions, `Operation Mode LED`, `Output State` and its LED on GPIO1. | `LC-01`–`LC-10` | Run 2026-11-26; `LC-04`, `LC-07`, `LC-08` not run |
 | [`manual-matter.md`](manual-matter.md) | `Commissioning`, the identity Home Assistant shows, control from Home Assistant, reconnect, decommissioning, the `Matter Server` node, `Pairing Timeout`, removing the device while another administrator exists. | `MT-01`–`MT-11` | Run 2026-11-26; `MT-06`, `MT-07` not run |
 | [`manual-m5-measurement.md`](manual-m5-measurement.md) | The Electrical Sensor, the seven instantaneous values in Home Assistant, the 5 s reporting and the values across `Operation Mode` and `Output State`. | `MV-01`–`MV-07` | Run 2026-11-28, pass |
+| [`manual-m6-energy.md`](manual-m6-energy.md) | Electrical Energy Measurement, `CumulativeEnergyImported`, the energy in Home Assistant, across `Operation Mode` and power loss (`TBD-12`), and that energy reset is deferred (`TBD-38`). | `EV-01`–`EV-07` | Not run |
 | [`manual-m2-m3.md`](manual-m2-m3.md) | Historical: M2 and M3 as they were written and run. | `TC-01`–`TC-15` | Kept as the M2/M3 record; superseded by the three plans above |
 
 The two LEDs are covered: `Output State LED` is on the `Output State` line and
-follows it (`LC-09`). Energy measurement is M6 and gets its cases with that
-increment; `manual-m5-measurement.md` covers the instantaneous values.
+follows it (`LC-09`). `manual-m5-measurement.md` covers the instantaneous
+values; `manual-m6-energy.md` covers accumulated energy (M6).
 
 The Unity test app in [`../`](../) (`test/`, an ESP-IDF project of its own) is a
 bring-up check before the plans: `test/main/test_ui.c` blinks the `Operation Mode
