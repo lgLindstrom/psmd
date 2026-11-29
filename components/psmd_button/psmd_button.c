@@ -22,6 +22,7 @@ static psmd_button_callback_t s_callback;
 
 static bool is_pressed(void)
 {
+    /* The pin is pulled up, so the pressed level is low. */
     return gpio_get_level(PSMD_BUTTON_GPIO) == PSMD_BUTTON_PRESSED_LEVEL;
 }
 

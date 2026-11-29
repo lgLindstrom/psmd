@@ -34,6 +34,7 @@ static bool s_nvs_ok;
 static void sim_tick(void *arg)
 {
     (void)arg;
+    /* The simulated MU sees only the Output State, never Operation Mode. */
     bool load = psmd_output_get();
     psmd_measurement_t sample;
     int64_t energy_before = s_energy_mwh;

@@ -1,12 +1,15 @@
 /* PSMD – board variants
  *
- * The pins and active levels of each board. The board is chosen at build time
- * with CONFIG_PSMD_BOARD (components/psmd_board/Kconfig).
+ * The single source for the board's pin map: which GPIO carries which signal,
+ * and which level means on. The board is chosen at build time with
+ * CONFIG_PSMD_BOARD (components/psmd_board/Kconfig), so no driver file ever
+ * contains a GPIO number.
  *
  * The development board is the ESP32-C6 bring-up board: a button, an Operation
  * Mode LED, and one Output State line that carries the Output State LED and
  * stands in for the relay until the real PU exists. The production board's pin
- * map is owned by GAP-02 and is not known yet.
+ * map is owned by GAP-02 and is not known yet; selecting it stops the build
+ * instead of inventing pins.
  */
 
 #pragma once

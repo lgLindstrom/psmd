@@ -1,11 +1,31 @@
-/* PSMD – Matter Controller
+/* PSMD – Matter Controller (MC)
  *
- * One endpoint, On/Off Plug-in Unit (0x010A) with an Electrical Sensor
- * (0x0510). M5: Electrical Power Measurement (seven instantaneous values);
- * M6: Electrical Energy Measurement `CumulativeEnergyImported`. OnOff mirrors Output State in both directions; Operation
- * Mode, the button and the LEDs are the local Power Unit simulation until the
- * real hardware exists (M3). The Measurement Unit is simulated behind psmd_mu
- * until M7.
+ * The firmware for PSMD: an ESP32-C6 that switches one mains Output and measures
+ * the Load connected to it. It is the Matter Controller side (`MC`) of the
+ * application. The Power Unit (`PU`, the relay) and the Measurement Unit (`MU`)
+ * are simulated until the product hardware exists (`TBD-C18`); the real `MU`
+ * arrives with M7 behind the same psmd_mu interface.
+ *
+ * Matter shape: one endpoint that is both an On/Off Plug-in Unit (0x010A) and
+ * an Electrical Sensor (0x0510), as the specification §12.1 requires.
+ *   - OnOff (0x0006) mirrors Output State in both directions.
+ *   - Electrical Power Measurement (0x0090): the seven instantaneous values.
+ *   - Electrical Energy Measurement (0x0091): CumulativeEnergyImported (mWh).
+ *   - Power Topology (0x009C): TreeTopology, the endpoint measures itself.
+ *
+ * Runtime, once app_main() has started everything:
+ *   - psmd_button turns the pin into Short/Long Press; psmd_mode owns the
+ *     Operation Mode state machine and the LED pattern.
+ *   - psmd_mode -> psmd_output drives Output State; a local change is reported
+ *     to Matter through on_output_changed().
+ *   - A write to OnOff from Home Assistant reaches app_attribute_update_cb()
+ *     and sets Output State; the output reports the state back the same way.
+ *   - psmd_measure reads psmd_mu in OPERATIONAL every 5 s and calls
+ *     report_measurement(), which feeds the two measurement clusters.
+ *
+ * Any call that touches the CHIP data model must run with the chip stack lock
+ * held; see report_measurement() and the Accuracy block in app_main(). Writing
+ * to the data model from an ESP-Matter callback is already locked.
  */
 
 #include <esp_err.h>
@@ -106,6 +126,7 @@ static bool s_sample_valid;
 
 using MeasurementValue = chip::app::DataModel::Nullable<int64_t>;
 
+/* Matter shows `null` (unknown) until the first sample exists. */
 static MeasurementValue published(int32_t value)
 {
     return s_sample_valid ? MeasurementValue(value) : MeasurementValue();
@@ -192,8 +213,11 @@ private:
 };
 
 /* One 5 s sample in OPERATIONAL: publish it and tell Matter to report it. The
- * attributes are served by the delegate, so report() (the attribute store) does
- * not apply. */
+ * seven instantaneous attributes are served by the delegate, so report() (the
+ * attribute store) does not apply; they are marked dirty every cycle, so Home
+ * Assistant gets a report even when the value did not change. Energy is pushed
+ * as a snapshot and is reported by CHIP only when the value changes. Nothing is
+ * published in LOCAL or PAIRING. */
 static void report_measurement(const psmd_measurement_t *sample)
 {
     static const uint32_t attribute_ids[] = {
@@ -225,9 +249,13 @@ static void report_measurement(const psmd_measurement_t *sample)
 }
 
 /* The Electrical Sensor shares the endpoint with the On/Off Plug-in Unit
- * (specification §12.1) and measures the load the Output switches.
- * Power Topology requires exactly one feature: TreeTopology covers the
- * endpoint itself (Core §11.8), which is what a plug measures. */
+ * (specification §12.1) and measures the load the Output switches. It adds two
+ * measurement clusters on that endpoint:
+ *   - Electrical Power Measurement (0x0090) with the AC feature, served by the
+ *     delegate below;
+ *   - Electrical Energy Measurement (0x0091) with ImportedEnergy + CumulativeEnergy.
+ * Power Topology requires exactly one feature: TreeTopology covers the endpoint
+ * itself (Core §11.8), which is what a plug measures. */
 static void add_electrical_sensor(endpoint_t *endpoint)
 {
     static PowerMeasurementDelegate delegate;
@@ -300,6 +328,9 @@ static void on_commissioning_window(bool open)
     }
 }
 
+/* CHIP lifecycle events. `app_event_cb` runs on the CHIP task and must not
+ * block, so a commissioning-window change is handed to the platform task
+ * through on_commissioning_window(). */
 static void app_event_cb(const ChipDeviceEvent *event, intptr_t arg)
 {
     switch (event->Type) {
@@ -344,6 +375,8 @@ static void app_event_cb(const ChipDeviceEvent *event, intptr_t arg)
 
 static void on_output_changed(bool on)
 {
+    /* Local control path: psmd_mode already drove the pin, this only tells
+     * Matter subscribers. */
     publish_output_state(on);
 }
 
@@ -386,11 +419,15 @@ static void store_serial_number(void)
 
 extern "C" void app_main()
 {
+    /* 1. Drivers first. NVS must exist before esp-matter and the simulated MU
+     *    read it; the LED and Output start in their Power-up states. */
     ESP_ERROR_CHECK(nvs_flash_init());
     ESP_ERROR_CHECK(psmd_led_init());
     ESP_ERROR_CHECK(psmd_output_init());
     ESP_ERROR_CHECK(psmd_mu_init());
 
+    /* 2. Static Matter data model: node, endpoint and clusters. Nothing is
+     *    served yet; esp_matter::start() picks it up below. */
     node::config_t node_config;
     node_t *node = node::create(&node_config, app_attribute_update_cb, app_identification_cb);
     ESP_ERROR_CHECK(node == nullptr ? ESP_FAIL : ESP_OK);
@@ -409,13 +446,16 @@ extern "C" void app_main()
     ESP_LOGI(TAG, "Electrical Sensor on endpoint %u: 7 instantaneous values reported every 5 s",
              s_endpoint_id);
 
+    /* 3. Let CHIP serve the data model and run its own tasks. The event
+     *    callback now owns everything that happens after this point. */
     ESP_ERROR_CHECK(esp_matter::start(app_event_cb));
     store_serial_number();
 
-    /* `Accuracy` is mandatory in Electrical Energy Measurement; one range is
-     * required. Values are placeholders until MU calibration (`TBD-28`, `GAP-02`),
-     * `MeasurementType` = ElectricalEnergy, range 0…2^62-1 mWh.
-     * shortcut: no accuracy data from the MU; refine with real calibration. */
+    /* 4. Post-start attributes. `Accuracy` is mandatory in Electrical Energy
+     *    Measurement; one range is required. Values are placeholders until MU
+     *    calibration (`TBD-28`, `GAP-02`), `MeasurementType` = ElectricalEnergy,
+     *    range 0…2^62-1 mWh.
+     *    shortcut: no accuracy data from the MU; refine with real calibration. */
     static ElectricalEnergyMeasurement::Structs::MeasurementAccuracyRangeStruct::Type energy_accuracy_range{};
     energy_accuracy_range.rangeMin = 0;
     energy_accuracy_range.rangeMax = kMaxEnergyMwh;
@@ -442,6 +482,10 @@ extern "C" void app_main()
     esp_matter_attr_val_t off = esp_matter_bool(false);
     ESP_ERROR_CHECK(attribute::update(s_endpoint_id, OnOff::Id, OnOff::Attributes::OnOff::Id, &off));
 
+    /* 5. Application behaviour: Operation Mode, the measurement loop and the
+     *    button. psmd_mode_init() logs the boot mode and starts the 5 s startup
+     *    blink; psmd_measure starts reading; the button task comes last so the
+     *    device never reacts before its state machine exists. */
     // Boot Mode: OPERATIONAL when the device already has a Fabric, otherwise
     // LOCAL. The count is logged so a test can tell how many are present.
     uint8_t fabrics = chip::Server::GetInstance().GetFabricTable().FabricCount();
@@ -456,8 +500,8 @@ extern "C" void app_main()
     ESP_ERROR_CHECK(psmd_measure_start(report_measurement));
     ESP_ERROR_CHECK(psmd_button_init(psmd_mode_button_event));
 
-    // Pair only on Long Press: close the window ESP-Matter opens at Power-up, so
-    // the device is never pairable outside PAIRING and its slow blink.
+    /* 6. Pair only on Long Press: close the window ESP-Matter opens at Power-up,
+     *    so the device is never pairable outside PAIRING and its slow blink. */
     if (!commissioned) {
         on_commissioning_window(false);
     }

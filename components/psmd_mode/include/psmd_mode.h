@@ -1,9 +1,16 @@
 /* PSMD – Operation Mode
  *
- * LOCAL, PAIRING and OPERATIONAL (specification §3–4), the Operation Mode LED
- * and the button's effect on them. The Matter side (fabric, commissioning
- * window) is reached through the callbacks, so this module holds the state
- * machine only.
+ * The device state machine (specification §3–4) and the Operation Mode LED:
+ *
+ *   LOCAL  (no Fabric)        Output State only from a Short Press
+ *   PAIRING (window open)     a Short Press has no effect; slow blink
+ *   OPERATIONAL (in a Fabric) Home Assistant and a Short Press control Output
+ *
+ * Each mode draws one LED pattern (psmd_led.h): LOCAL off, PAIRING slow blink,
+ * OPERATIONAL solid; the 5 s startup Fast Blink temporarily overrides it.
+ * Every edge is decided here; the Matter side (fabric table, commissioning
+ * window, factory reset) is reached only through the callbacks, so the module
+ * needs no CHIP headers and the state machine stays in one place.
  */
 
 #pragma once
@@ -37,25 +44,36 @@ typedef struct {
     void (*on_decommission)(void);
 } psmd_mode_callbacks_t;
 
-/** Start in OPERATIONAL when commissioned, otherwise in LOCAL, and run the 5 s startup Fast Blink. Call once, before psmd_button_init: it creates the timer that ends the blink. */
+/** Start in OPERATIONAL when commissioned, otherwise in LOCAL, and run the 5 s
+ *  startup Fast Blink. Call once, before psmd_button_init: it creates the timer
+ *  that ends the blink. */
 esp_err_t psmd_mode_init(bool commissioned, const psmd_mode_callbacks_t *callbacks);
 
-/** The current Operation Mode. */
+/** The current Operation Mode. Safe to read from any task (the measurement loop
+ *  polls it every 5 s). */
 psmd_mode_t psmd_mode_get(void);
 
-/** A commissioning window is open: PAIRING, so the LED slow-blinks for as long as the device can be paired. */
+/** A commissioning window is open: go to PAIRING, so the LED slow-blinks while
+ *  the device can be paired. A window that opens before psmd_mode_init() is
+ *  ignored (it belongs to the boot sequence that app_main closes again). */
 void psmd_mode_pairing(void);
 
-/** Button events: Short Press toggles Output State in LOCAL and OPERATIONAL and is ignored in PAIRING; a Long Press moves LOCAL/OPERATIONAL to PAIRING, and in PAIRING decommissions the device (`TBD-C21`). */
+/** Button events, from the button task. Short Press toggles Output State in
+ *  LOCAL and OPERATIONAL and is ignored in PAIRING; Long Press moves
+ *  LOCAL/OPERATIONAL to PAIRING, and in PAIRING decommissions the device
+ *  (`TBD-C21`). */
 void psmd_mode_button_event(psmd_button_event_t event);
 
 /** Commissioning succeeded: OPERATIONAL. */
 void psmd_mode_commissioned(void);
 
-/** The commissioning window closed without commissioning: PAIRING returns to OPERATIONAL when a `Fabric` remains, otherwise to LOCAL; other modes are unchanged. */
+/** The commissioning window closed without commissioning: PAIRING returns to
+ *  OPERATIONAL when a Fabric remains, otherwise to LOCAL; other modes are
+ *  unchanged. */
 void psmd_mode_window_closed(bool commissioned);
 
-/** The last Fabric was removed: LOCAL. The commissioning window that opens next turns this into PAIRING. */
+/** The last Fabric was removed: LOCAL. The commissioning window that opens next
+ *  turns this into PAIRING. */
 void psmd_mode_fabric_removed(void);
 
 #ifdef __cplusplus

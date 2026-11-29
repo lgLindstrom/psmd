@@ -21,9 +21,12 @@ static psmd_measure_report_t s_report;
 static void measure_task(void *arg)
 {
     (void)arg;
+    /* `read_error` makes a dead MU log once per outage, not every 5 s. */
     bool read_error = false;
 
     for (;;) {
+        /* Measurement itself runs always; only reporting waits for OPERATIONAL
+         * (the MU keeps measuring and counting energy in the other modes). */
         if (psmd_mode_get() == PSMD_MODE_OPERATIONAL) {
             psmd_measurement_t m;
             esp_err_t err = psmd_mu_read(&m);

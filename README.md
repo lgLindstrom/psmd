@@ -60,8 +60,10 @@ documentation index is in [`docs/README.md`](docs/README.md).
   the simulator after M7.
 - The simulated `MU` models a fixed 180 W load while `Output State` is `ON`;
   `OFF` gives 0 instantaneous values and the accumulated energy stays.
-- The simulated accumulator is in RAM, so a dev-board power cycle resets it.
-  The real `MU` owns the value across `MC` power-up (`TBD-12`).
+- The simulated `MU` keeps the accumulated energy in NVS, so a dev-board power
+  cycle does not reset it (`TBD-12`); it is restored before the first cycle and
+  the first readable sample carries the restored total. The real `MU` persists
+  the value itself in M7.
 - `components/psmd_mu/test/host/run.sh` checks the simulated values and energy
   accumulation on the host.
 
