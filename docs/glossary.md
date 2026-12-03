@@ -12,15 +12,16 @@ firmware but do not appear in the manual; they have no Swedish wording.
 
 Status: `Confirmed` = established, `Proposed` = proposed term, `TBD` = to
 investigate/decide. Open questions with source are in
-[`decisions.md`](decisions.md).
+[`questions.md`](questions.md), decided ones in [`decisions/`](decisions/README.md).
 
 `LED1` and `LED2` are the two LEDs on PSMD; the descriptive names
 **`Operation Mode LED`** and **`Output State LED`** are used in text and
 software. Approved abbreviations where they fit: **`Mode LED`** and
-**`Output LED`**.
+**`Output LED`**. Two additional LEDs for device status are a new feature
+(`TBD-43`); their names below are placeholders and no numbering is assigned.
 
 > **Owner:** terminology and approved terms.
-> **Read when needed:** [`decisions.md`](decisions.md) for terminology
+> **Read when needed:** [`questions.md`](questions.md) for terminology
 > questions. Search the tables instead of reading the whole file.
 
 ## Terms in the manual
@@ -44,6 +45,8 @@ software. Approved abbreviations where they fit: **`Mode LED`** and
 | **Press Threshold** | Trycktröskel | 3 s – the boundary between `Short Press` and `Long Press`. | Confirmed |
 | **`Operation Mode LED`** | Lägeslysdiod | Shows `Operation Mode`; also called `LED1`. See `manual.md` §5.1. | Confirmed |
 | **`Output State LED`** | Utgångslysdiod | Mirrors `Output State`; also called `LED2`. See `manual.md` §5.1. | Confirmed |
+| **`Device Status LED 1`** | Statuslysdiod 1 | Proposed name for a new LED that shows device status. Purpose, pattern and pin are open (`TBD-43`). See `manual.md` §5.1. | Proposed |
+| **`Device Status LED 2`** | Statuslysdiod 2 | Proposed name for a second LED that shows device status. Purpose, pattern and pin are open (`TBD-43`). See `manual.md` §5.1. | Proposed |
 | **Slow Blink** | Långsamt blink | 1 s on / 1 s off (0.5 Hz). | Confirmed |
 | **Fast Blink** | Snabbt blink | 0.25 s on / 0.25 s off (2 Hz). | Confirmed |
 | **Solid** | Fast sken | An LED that is on without blinking. | Confirmed |

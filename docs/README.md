@@ -10,7 +10,8 @@ in English.
 |---|---|---|
 | Users | [`manual.md`](manual.md) | User manual for PSMD (Swedish). |
 | Specification | [`specification.md`](specification.md) | Behavior, requirements, architecture, data model, Matter and Home Assistant. |
-| Decisions | [`decisions.md`](decisions.md) | Decisions, open questions and known gaps. |
+| Questions | [`questions.md`](questions.md) | Open questions and known gaps. |
+| Decisions | [`decisions/`](decisions/README.md) | One record per decided question. |
 | Plan | [`project.md`](project.md) | What is done when: phases, order, dependencies, exit criteria. |
 | Tests | [`../test/manual/`](../test/manual/) | Manual test plans for the development board (M2 and M3) and the Unity test project in [`../test/`](../test/). |
 | Hardware | [`hardware.md`](hardware.md) | Connectors, electrical safety, environment, technical data. |
@@ -32,8 +33,8 @@ is needed.
 | Operating mode, transition, button, LED, `Power-up`, measurement, local control | [`specification.md`](specification.md) §3–9 |
 | Requirements, acceptance criterion, traceability, test strategy | [`specification.md`](specification.md) §10 |
 | Component, data model, Matter, Home Assistant, provisioning, security | [`specification.md`](specification.md) §2, §11–15 |
-| Decision, open question, source `K1`–`K6` | [`decisions.md`](decisions.md) |
-| Gap, next step, `GAP-01`–`GAP-07` | [`decisions.md`](decisions.md) |
+| Decision, open question, source `K1`–`K6` | [`questions.md`](questions.md) (open), [`decisions/`](decisions/README.md) (decided) |
+| Gap, next step, `GAP-01`–`GAP-07` | [`questions.md`](questions.md) |
 | Plan, phase, order, milestone, simulation, dev board, ESP32-C6, what comes next | [`project.md`](project.md) |
 | Test plan, test case, `PU-NN`, `LC-NN`, `MT-NN`, `TC-NN`, manual test on the board, M2, M3 | [`../test/manual/`](../test/manual/) |
 | Connector, electrical safety, environment, temperature, supply, dimension, weight | [`hardware.md`](hardware.md) |
@@ -48,8 +49,9 @@ is needed.
 
 - Branching and commit format are described in [Workflow](#workflow) below.
 - New facts go into the right document – not into `README.md`.
-- Open questions are handled in [`decisions.md`](decisions.md).
-- Known gaps are in [`decisions.md`](decisions.md); the order they are worked
+- Open questions are handled in [`questions.md`](questions.md); a decided one
+  moves to [`decisions/`](decisions/README.md).
+- Known gaps are in [`questions.md`](questions.md); the order they are worked
   in is in [`project.md`](project.md).
 - Terms must follow [`glossary.md`](glossary.md).
 - Unknown values are left as `[text]`; they must not be filled in with guesses.
@@ -57,7 +59,7 @@ is needed.
   and [`glossary.md`](glossary.md) are derived from it: the specification adds
   implementation, data model and Matter, the glossary adds the terms. Behavior
   the manual has and the specification lacks is a gap, recorded in
-  [`decisions.md`](decisions.md).
+  [`questions.md`](questions.md).
 - What is done when, in which order and with which exit criteria is in
   [`project.md`](project.md).
 - Which document to read for which task is in `AGENTS.md` § Reading budget.

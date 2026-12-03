@@ -3,11 +3,13 @@
 **Power Switch and Measurement Device (PSMD)**
 
 > Related: [`manual.md`](manual.md), [`specification.md`](specification.md),
-> [`decisions.md`](decisions.md), [`glossary.md`](glossary.md)
+> [`questions.md`](questions.md), [`decisions/`](decisions/README.md),
+> [`glossary.md`](glossary.md)
 
 > **Owner:** what is done when – phases, order, dependencies and exit criteria.
-> **Read when needed:** [`decisions.md`](decisions.md) for the open questions
-> and gaps (`TBD-NN`, `GAP-NN`), [`README.md`](README.md) for the document map.
+> **Read when needed:** [`questions.md`](questions.md) for the open questions and
+> gaps (`TBD-NN`, `GAP-NN`), [`decisions/`](decisions/README.md) for the decided
+> ones, [`README.md`](README.md) for the document map.
 
 There are no dates. The plan gives the order, what each phase needs before it
 starts and what it must produce before the next one starts.
@@ -20,7 +22,7 @@ and the same change updates the documents it reaches:
 
 1. Change [`manual.md`](manual.md) first: what the user sees and does.
 2. If a value is unknown, leave the placeholder and add or update the entry in
-   [`decisions.md`](decisions.md). Do not guess.
+   [`questions.md`](questions.md). Do not guess.
 3. Derive the change in [`specification.md`](specification.md) §3–10 and fill in
    the `Manual` column, and in [`glossary.md`](glossary.md) when a term is
    involved.
@@ -37,26 +39,27 @@ change to the manual is a change to the specification.
 
 | Document | State |
 |---|---|
-| [`manual.md`](manual.md) | Draft. Button, LEDs, `Operation Mode` and `Power-up` are settled. About 40 placeholders, in §1, §2.2–2.3, §3, §4.1, §4.4, §5.1 (connectors), §6.3, §7, §8 (last row), §9 and §11. |
+| [`manual.md`](manual.md) | Draft. Button, LEDs, `Operation Mode` and `Power-up` are settled. About 40 placeholders, in §1, §2.2–2.3, §3, §4.1, §4.4, §5.1 (connectors), §6.3, §7, §8, §9 (last row), §10 and §12. |
 | [`specification.md`](specification.md) | Behavior derived from the manual, with a `Manual` column in §3–10. Architecture, data model and Matter device types in place. |
 | [`glossary.md`](glossary.md) | Terms in the manual and internal terms are separated; terms follow the manual as it grows. |
-| [`decisions.md`](decisions.md) | Open questions and gaps with IDs and sources; the IDs move to **Decided questions** as they are closed. |
+| [`questions.md`](questions.md) | Open questions and gaps with IDs and sources. |
+| [`decisions/`](decisions/README.md) | One record per decided question, with its ID and source. |
 | [`hardware.md`](hardware.md) | Stub. Scope is set; the values are open. |
 | [`main/`](../main/), [`components/`](../components/) | M0 and M1 done: the ESP-IDF project is the repository root and builds, flashes and boots on the ESP32-C6 dev board with `esp_matter` 1.6.1; one On/Off Plug-in Unit endpoint switches the `Output` GPIO and the commissioning window opens. The device prints its onboarding code when `PAIRING` opens, and pairing into the Matter Server on the test network works (tested 2026-11-26). M2 is done: reconnect after a reboot and decommissioning, both locally and from Home Assistant, are verified. M3 is verified on the board (2026-11-26) with the notes in its increment row. |
 
 What remains in each document is its open questions and gaps, defined in
-[`decisions.md`](decisions.md); the firmware increments are in the table below.
+[`questions.md`](questions.md); the firmware increments are in the table below.
 
 ## 3. Phases
 
 | # | Phase | Goal | Exit criteria | Depends on |
 |---|---|---|---|---|
 | 1 | Steering | The manual owns the behavior and the other documents derive from it. | No document contradicts the order in §1; `scripts/check_docs.py` passes. | – (done 2026-11-16) |
-| 2 | Manual v1 | The manual covers the first version of the product. | No placeholder that waits for an answer from the product owner remains in chapters 1–8 and 11. `GAP-05` closed: the UI section is removed or clarified. | Answers from K1 and K4 |
+| 2 | Manual v1 | The manual covers the first version of the product. | No placeholder that waits for an answer from the product owner remains in chapters 1–8 and 12. `GAP-05` closed: the UI section is removed or clarified. | Answers from K1 and K4 |
 | 3 | Specification detail | The specification is implementable. | `GAP-01` and `GAP-03` closed: endpoints, clusters, attributes, units, reporting, and the data model per field. `GAP-06` filled in. | 1, and the manual sections involved |
 | 4 | Hardware interface | The interface between hardware and software is fixed. | `GAP-02` closed: the MU I2C interface (`TBD-28`), pin map for the button, the LEDs and the `Output`, active level, debounce and calibration. `GAP-07` closed: connectors, ratings, environment and technical data. | MU interface specification, hardware from K4 |
 | 5 | Verification | Every requirement has an acceptance test. | `GAP-04` closed: non-functional requirements and one concrete test per requirement. | 3 |
-| 6 | Firmware, simulated | PSMD behaves as specified on an ESP32-C6 dev board, with a simulated `PU` and `MU`. | M0–M6 are done: it builds and flashes, is commissioned in Home Assistant, the behavior in `manual.md` §4–§7 is reproducible on the dev board, and the simulated measurement is visible in Home Assistant. | M0–M2: none. The rest: the part of the specification detail and verification that the increment touches. |
+| 6 | Firmware, simulated | PSMD behaves as specified on an ESP32-C6 dev board, with a simulated `PU` and `MU`. | M0–M6 are done: it builds and flashes, is commissioned in Home Assistant, the behavior in `manual.md` §4–§6 is reproducible on the dev board, and the simulated measurement is visible in Home Assistant. | M0–M2: none. The rest: the part of the specification detail and verification that the increment touches. |
 | 7 | Real hardware | The simulated `PU` and `MU` are replaced by the real ones without changing application logic. | M7 is done: the same behavior and the same acceptance tests, with only the `mu_i2c` backend and the pin map changed. | 4, 6 |
 
 Phase 6 is where the firmware work starts. Phases 2–5 continue in parallel and
@@ -84,6 +87,12 @@ updated.
 
 The simulator is not deleted in M7: it stays as a backend for tests.
 
+OTA firmware update is a new feature (`TBD-41`); it is not scheduled in M0–M7.
+Updating the `MU` with an image transferred from Home Assistant over Matter BDX is
+a separate new feature (`TBD-42`), also outside M0–M7. Two LEDs for device status,
+so those features can show what the device is doing, are a new feature (`TBD-43`)
+that is not scheduled either.
+
 **M4 result (2026-11-27):** verified on the dev board. With `Output State = OFF`
 the log showed 0 instantaneous values and 0 mWh. With it `ON`, the log showed
 230 V, 870 mA, 200 VA, 180 W, 87.178 var, PowerFactor 0.90 and 50 Hz, and the
@@ -109,8 +118,8 @@ restart (`TBD-12`, M6).
 
 ## 5. Work items
 
-The gap IDs (`GAP-NN`) are defined in [`decisions.md`](decisions.md); the phase
+The gap IDs (`GAP-NN`) are defined in [`questions.md`](questions.md); the phase
 each one is closed in is given by its exit criterion in the phase table above.
 Open questions (`TBD-NN`) are worked in the phase of the document they affect
-and are defined in [`decisions.md`](decisions.md) too; they are not repeated
+and are defined in [`questions.md`](questions.md) too; they are not repeated
 here.

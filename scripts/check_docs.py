@@ -9,7 +9,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DECISIONS = "docs/decisions.md"
+DECISIONS = "docs/decisions"
+QUESTIONS = "docs/questions.md"
 # The manual is Swedish, and the glossary keeps the Swedish term column that the
 # manual is written from. Every other document is English.
 SWEDISH_OK = {"docs/manual.md", "docs/glossary.md"}
@@ -27,7 +28,7 @@ SKIP_DIRS = {".codegraph", ".git", "build", "managed_components"}
 MD_FILES = sorted(
     p for p in ROOT.rglob("*.md") if not SKIP_DIRS.intersection(p.relative_to(ROOT).parts)
 )
-ID = re.compile(r"\b(K[1-9]|GAP-\d{2}|TBD-(?:C)?\d{1,2})\b")
+ID = re.compile(r"\b(K[1-9]|GAP-\d{2}|TBD-(?:C)?\d{1,3})\b")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 CODE_PATH = re.compile(r"`([\w./-]+\.md)`")
 NUM = re.compile(r"§\s*(\d+(?:\.\d+)*)(?:\s*[–—-]\s*(\d+(?:\.\d+)*))?")
@@ -136,15 +137,23 @@ def verify_sections(source, target, fragment, offset, text):
             )
 
 
+def defined_ids():
+    """Every ID defined by the open questions or by a decision record."""
+    paths = [ROOT / QUESTIONS, *(ROOT / DECISIONS).glob("*.md")]
+    found = set()
+    for path in paths:
+        found |= set(ID.findall(path.read_text(encoding="utf-8")))
+    return found
+
+
 def check_ids(path):
-    if rel(path) == DECISIONS:
-        return
-    defined = set(ID.findall((ROOT / DECISIONS).read_text(encoding="utf-8")))
+    defined = defined_ids()
     for number, line in enumerate(lines(path), 1):
         for found in ID.findall(line):
             if found not in defined:
                 errors.append(
-                    f"{rel(path)}:{number}: {found} is not defined in {DECISIONS}"
+                    f"{rel(path)}:{number}: {found} is not defined in"
+                    f" {QUESTIONS} or {DECISIONS}/"
                 )
 
 

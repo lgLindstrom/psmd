@@ -105,7 +105,7 @@ versions.
 | Stored `Output State`, `Power-up` | Storage API → Non-Volatile Storage Library | `api-reference/storage/` |
 | Wi-Fi and provisioning (`TBD-C13`) | Networking APIs → Wi-Fi; Provisioning API | `api-reference/network/`, `api-reference/provisioning/` |
 | Matter endpoints and clusters | ESP-Matter, not ESP-IDF | `managed_components/espressif__esp_matter/components/` |
-| OTA (`TBD-12`) | System API → ESP HTTPS OTA, Over The Air Updates | `api-reference/system/` |
+| OTA (`TBD-41`) | System API → ESP HTTPS OTA, Over The Air Updates | `api-reference/system/` |
 | Logging and troubleshooting | System API → Logging library, Console, Watchdogs | `api-reference/system/` |
 | Partition table and app format | API Guides → Partition Tables; System API → App Image Format | `api-guides/`, `api-reference/system/` |
 
@@ -141,7 +141,7 @@ compiled.
 **Deviation that was closed:** ESP-Matter recommends ESP-IDF **v6.0.2**, not
 6.1. The combination 6.1.0 + `esp_matter` 1.6.1 is built for `esp32c6` and the
 image fits the application partition, so 6.1 is kept (`TBD-21` in
-[`decisions.md`](../decisions.md)).
+[`decisions/TBD-21-idf-6-1-vs-6-0-2.md`](../decisions/TBD-21-idf-6-1-vs-6-0-2.md)).
 
 ## Files here
 

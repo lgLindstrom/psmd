@@ -3,7 +3,7 @@
 **Power Switch and Measurement Device (PSMD)**
 
 > Related: [`../../docs/project.md`](../../docs/project.md), [`../../docs/specification.md`](../../docs/specification.md),
-> [`../../docs/decisions.md`](../../docs/decisions.md), [`../../docs/manual.md`](../../docs/manual.md),
+> [`../../docs/questions.md`](../../docs/questions.md), [`../../docs/decisions/README.md`](../../docs/decisions/README.md), [`../../docs/manual.md`](../../docs/manual.md),
 > [`README.md`](README.md)
 
 > **Owner:** the manual tests that verify `Commissioning`, the device Home

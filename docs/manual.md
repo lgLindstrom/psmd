@@ -129,7 +129,8 @@ På enheten finns dessutom:
 
 - en **knapp** för lokal manövrering och `Operation Mode`.
 - **`Operation Mode LED`** (LED1) som visar `Operation Mode`,
-- **`Output State LED`** (LED2) som visar om utgången är `ON` eller `OFF`.
+- **`Output State LED`** (LED2) som visar om utgången är `ON` eller `OFF`,
+- **`Device Status LED 1`** och **`Device Status LED 2`** som visar [enhetsstatus].
 
 ## 6. Använda produkten
 
@@ -215,14 +216,27 @@ gången. Ingen tidigare parkoppling har skett.
 
 En befintlig parkoppling kan tas bort från PSMD. Metoden är inte fastställd.
 
-## 7. Underhåll och skötsel
+## 7. Uppdateringar
+
+### 7.1 OTA
+
+[PSMD tar emot och installerar ny mjukvara trådlöst (OTA) via Home Assistant.
+Hur uppdateringen startas, vilka versioner som stöds och vad som visas under
+uppdateringen är inte fastställt.]
+
+### 7.2 MCU
+
+[Mätdelens mikrokontroller (MCU) tar emot ny mjukvara från Home Assistant via
+Matter BDX. Hur överföringen startas, verifieras och återställs är inte
+fastställt.]
+
+## 8. Underhåll och skötsel
 
 - [Rengöring]
-- [Uppdatering av mjukvara/firmware]
 - [Byte av förbrukningsdelar]
 - [Förvaring]
 
-## 8. Felsökning
+## 9. Felsökning
 
 Börja med att kontrollera `Operation Mode LED`: ett snabbt blink vid `Power-up`
 visar att enheten får spänning, och därefter visar den vilket driftläge enheten
@@ -235,14 +249,14 @@ visar att enheten får spänning, och därefter visar den vilket driftläge enhe
 | Inga mätvärden visas | Enheten är inte i `OPERATIONAL`, eller Home Assistant når den inte | Kontrollera driftläget och anslutningen till Home Assistant |
 | [ ] | [ ] | [ ] |
 
-## 9. Support och kontakt
+## 10. Support och kontakt
 
 - **Webb:** [ ]
 - **E-post:** [ ]
 - **Telefon:** [ ]
 - **Öppettider:** [ ]
 
-## 10. Ordlista
+## 11. Ordlista
 
 Termerna är engelska eftersom de används oförändrade i programvara och
 dokumentation.
@@ -264,7 +278,7 @@ dokumentation.
 | `Measurement` | Mätning | Kontinuerlig; värdena visas i `OPERATIONAL`, även vid `OFF` |
 | `Decommissioning` | Avregistrering | Lämna `PAIRING`/`Fabric`; metod ska undersökas |
 
-## 11. Tekniska data
+## 12. Tekniska data
 
 | Egenskap | Värde |
 |---|---|
@@ -276,7 +290,7 @@ dokumentation.
 
 > Mätområden, upplösning och enheter för mätvärdena är inte fastställda.
 
-### 11.1 Parkopplingskod
+### 12.1 Parkopplingskod
 
 ![QR-kod för parkoppling](images/qr-pairing-example.png)
 
