@@ -14,11 +14,12 @@ Status: `Confirmed` = established, `Proposed` = proposed term, `TBD` = to
 investigate/decide. Open questions with source are in
 [`questions.md`](questions.md), decided ones in [`decisions/`](decisions/README.md).
 
-`LED1` and `LED2` are the two LEDs on PSMD; the descriptive names
-**`Operation Mode LED`** and **`Output State LED`** are used in text and
-software. Approved abbreviations where they fit: **`Mode LED`** and
-**`Output LED`**. Two additional LEDs for device status are a new feature
-(`TBD-43`); their names below are placeholders and no numbering is assigned.
+`LED0` and `LED1` are the two LEDs that show `Operation Mode` and current
+activity; `LED1` keeps the descriptive name **`Operation Mode LED`**. `LED2` is
+the **`Output State LED`**, which mirrors `Output State`. Approved abbreviations
+where they fit: **`Mode LED`** and **`Output LED`**. `LED0` was added by
+[`TBD-43`](decisions/TBD-43-led0-and-led1-mode-patterns.md); its pin is open
+(`GAP-02`).
 
 > **Owner:** terminology and approved terms.
 > **Read when needed:** [`questions.md`](questions.md) for terminology
@@ -43,12 +44,12 @@ software. Approved abbreviations where they fit: **`Mode LED`** and
 | **Short Press** | Kort tryck | Press ≤ 3 s. | Confirmed |
 | **Long Press** | Långt tryck | Press > 3 s. | Confirmed |
 | **Press Threshold** | Trycktröskel | 3 s – the boundary between `Short Press` and `Long Press`. | Confirmed |
-| **`Operation Mode LED`** | Lägeslysdiod | Shows `Operation Mode`; also called `LED1`. See `manual.md` §5.1. | Confirmed |
-| **`Output State LED`** | Utgångslysdiod | Mirrors `Output State`; also called `LED2`. See `manual.md` §5.1. | Confirmed |
-| **`Device Status LED 1`** | Statuslysdiod 1 | Proposed name for a new LED that shows device status. Purpose, pattern and pin are open (`TBD-43`). See `manual.md` §5.1. | Proposed |
-| **`Device Status LED 2`** | Statuslysdiod 2 | Proposed name for a second LED that shows device status. Purpose, pattern and pin are open (`TBD-43`). See `manual.md` §5.1. | Proposed |
+| **`LED0`** | Lägeslysdiod 0 | Added LED for `Operation Mode`; together with `LED1` it shows `Operation Mode` and current activity (`TBD-43`). See `manual.md` §5.1. | Confirmed |
+| **`Operation Mode LED`** (`LED1`) | Lägeslysdiod 1 | The existing LED for `Operation Mode`; together with `LED0` it shows `Operation Mode` and current activity. See `manual.md` §5.1. | Confirmed |
+| **`Output State LED`** (`LED2`) | Utgångslysdiod | Mirrors `Output State`; unchanged by `TBD-43`. See `manual.md` §5.1. | Confirmed |
 | **Slow Blink** | Långsamt blink | 1 s on / 1 s off (0.5 Hz). | Confirmed |
 | **Fast Blink** | Snabbt blink | 0.25 s on / 0.25 s off (2 Hz). | Confirmed |
+| **Inverted Fast Blink** | Inverterat snabbt blink | `Fast Blink` on `LED0` and `LED1` with a 180° phase shift: one is on when the other is off. Used for fault/update failure (`TBD-43`). | Confirmed |
 | **Solid** | Fast sken | An LED that is on without blinking. | Confirmed |
 | **Off** | Släckt | An LED that is not lit. | Confirmed |
 
@@ -142,4 +143,4 @@ wording.
 | "status" on its own | `Output State`, `Operation Mode` or `Connection Status` | "Status" can mean several different things. |
 | "mode" on its own | `Operation Mode` plus the value (`LOCAL`/`PAIRING`/`OPERATIONAL`) | Makes clear which kind of mode is meant. |
 | "on/off" in technical text | `ON` / `OFF` | Consistent with the software nomenclature. |
-| "lamp" | `Operation Mode LED` / `Output State LED` | Descriptive names; `LED1`/`LED2` name the same LEDs. |
+| "lamp" | `LED0` / `Operation Mode LED` / `Output State LED` | Descriptive names; `LED0`/`LED1`/`LED2` name the same LEDs. |

@@ -39,7 +39,7 @@ change to the manual is a change to the specification.
 
 | Document | State |
 |---|---|
-| [`manual.md`](manual.md) | Draft. Button, LEDs, `Operation Mode` and `Power-up` are settled. About 40 placeholders, in §1, §2.2–2.3, §3, §4.1, §4.4, §5.1 (connectors), §6.3, §7, §8, §9 (last row), §10 and §12. |
+| [`manual.md`](manual.md) | Draft. Button, LEDs, `Operation Mode` and `Power-up` are settled. About 40 placeholders, in §1, §2.2–2.3, §3, §4.1, §4.4, §6.3, §7, §8, §9 (last row), §10 and §12. |
 | [`specification.md`](specification.md) | Behavior derived from the manual, with a `Manual` column in §3–10. Architecture, data model and Matter device types in place. |
 | [`glossary.md`](glossary.md) | Terms in the manual and internal terms are separated; terms follow the manual as it grows. |
 | [`questions.md`](questions.md) | Open questions and gaps with IDs and sources. |
@@ -89,9 +89,14 @@ The simulator is not deleted in M7: it stays as a backend for tests.
 
 OTA firmware update is a new feature (`TBD-41`); it is not scheduled in M0–M7.
 Updating the `MU` with an image transferred from Home Assistant over Matter BDX is
-a separate new feature (`TBD-42`), also outside M0–M7. Two LEDs for device status,
-so those features can show what the device is doing, are a new feature (`TBD-43`)
-that is not scheduled either.
+a separate new feature (`TBD-42`), also outside M0–M7.
+
+**Remember to implement `TBD-43`:** the patterns for `LED0` and `LED1` are decided
+in [`TBD-43`](decisions/TBD-43-led0-and-led1-mode-patterns.md), but no LED0
+function is implemented yet. When `LED0`'s GPIO is assigned (`GAP-02`), add LED0
+to `psmd_board`/`psmd_led` and show the decided patterns for `Operation Mode`,
+`Power-up`, Identify, OTA, `MU` update and fault. Connect Identify, OTA and
+`MU` update when those features are built.
 
 **M4 result (2026-11-27):** verified on the dev board. With `Output State = OFF`
 the log showed 0 instantaneous values and 0 mWh. With it `ON`, the log showed

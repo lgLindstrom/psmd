@@ -128,9 +128,9 @@ PSMD har två anslutningar:
 På enheten finns dessutom:
 
 - en **knapp** för lokal manövrering och `Operation Mode`.
-- **`Operation Mode LED`** (LED1) som visar `Operation Mode`,
-- **`Output State LED`** (LED2) som visar om utgången är `ON` eller `OFF`,
-- **`Device Status LED 1`** och **`Device Status LED 2`** som visar [enhetsstatus].
+- **`LED0`** och **`Operation Mode LED`** (LED1) som tillsammans visar
+  `Operation Mode` och vad enheten gör just nu,
+- **`Output State LED`** (LED2) som visar om utgången är `ON` eller `OFF`.
 
 ## 6. Använda produkten
 
@@ -155,12 +155,28 @@ Driftläget beskriver enhetens förhållande till Home Assistant – inte om utg
 - `Short Press` ≤ 3 s; `Long Press` > 3 s; `Press Threshold`: 3 s.
 - `Output State LED` följer `Output State` oberoende av `Operation Mode`.
 
-**`Operation Mode LED`:** blinkar snabbt i 5 s vid `Power-up` (2 Hz: 0,25 s
-tänd / 0,25 s släckt), både i `LOCAL` och `OPERATIONAL`. Därefter släckt i
-`LOCAL`, långsamt blinkande i `PAIRING` (1 s tänd / 1 s släckt) och fast sken i
-`OPERATIONAL`. Blinkmönstren anges som tänd tid / släckt tid: `Fast Blink` är
-2 Hz och `Slow Blink` 0,5 Hz. Endast `Operation Mode LED` skiljer driftlägena
-åt; `Output State LED` visar bara utgången.
+**`LED0` och `Operation Mode LED` (LED1):** tillsammans visar de `Operation Mode`
+och vad enheten gör just nu. Vid `Power-up` blinkar LED1 snabbt i 5 s
+(2 Hz: 0,25 s tänd / 0,25 s släckt) medan LED0 visar driftläget: fast sken i
+`LOCAL`, släckt i `OPERATIONAL`. Därefter gäller tabellen nedan.
+
+Mönstren i tabellen är `Solid` (fast sken), `Off` (släckt), `Fast Blink`
+(0,25 s tänd / 0,25 s släckt) och `Slow Blink` (1 s tänd / 1 s släckt).
+
+| Situation | LED0 | LED1 |
+|---|---|---|
+| `LOCAL` | `Solid` | `Off` |
+| `PAIRING` | `Off` | `Slow Blink` |
+| `OPERATIONAL` | `Off` | `Solid` |
+| Identify | `Fast Blink` | `Fast Blink`, i fas med LED0 |
+| OTA pågår | `Slow Blink` | `Fast Blink` |
+| MU-uppdatering pågår | `Fast Blink` | `Slow Blink` |
+| Fel eller misslyckad uppdatering | `Fast Blink`, 180° fasskjutet mot LED1 | `Fast Blink`, 180° fasskjutet mot LED0, i 10 s och därefter mönstret för aktuellt `Operation Mode` |
+
+Vid fel är de två LED:arna fasskjutna 180°, det vill säga den ena är tänd när
+den andra är släckt. Om flera händelser infaller samtidigt gäller ordningen fel,
+OTA, MU-uppdatering, Identify, `Power-up` och därefter `Operation Mode`.
+`Output State LED` visar utgången oberoende av mönstren ovan.
 
 Beteendet vid `Power-up` i
 `OPERATIONAL` när Home Assistant inte nås är ännu inte fastställt – ska
@@ -238,15 +254,17 @@ fastställt.]
 
 ## 9. Felsökning
 
-Börja med att kontrollera `Operation Mode LED`: ett snabbt blink vid `Power-up`
-visar att enheten får spänning, och därefter visar den vilket driftläge enheten
-är i.
+Börja med att kontrollera `LED0` och `Operation Mode LED` (LED1): ett snabbt
+blink på LED1 vid `Power-up` visar att enheten får spänning, och därefter visar
+paret vilket driftläge enheten är i. Om båda blinkar snabbt i motfas visar det
+ett fel eller en misslyckad uppdatering.
 
 | Symtom | Möjlig orsak | Åtgärd |
 |---|---|---|
 | Ingen av lysdioderna lyser | PSMD saknar spänning | Kontrollera att PSMD sitter i vägguttaget |
 | Går inte att lägga till i Home Assistant | Matter Server saknas eller PSMD är inte i `PAIRING` | Kontrollera Matter Server och upprepa parkopplingen |
 | Inga mätvärden visas | Enheten är inte i `OPERATIONAL`, eller Home Assistant når den inte | Kontrollera driftläget och anslutningen till Home Assistant |
+| Båda lägeslysdioderna blinkar snabbt i motfas | Fel eller misslyckad uppdatering | Kontrollera Home Assistant och felet i loggen; mönstret varar i 10 s |
 | [ ] | [ ] | [ ] |
 
 ## 10. Support och kontakt
@@ -269,11 +287,13 @@ dokumentation.
 | `OPERATIONAL` | Anslutet läge | Ansluten till Home Assistant via Matter |
 | `Output State` | Utgångstillstånd | `ON` eller `OFF` |
 | `Short Press` / `Long Press` | Kort/långt tryck | ≤ 3 s respektive > 3 s |
-| `Operation Mode LED` / `Output State LED` | Lägeslysdiod / utgångslysdiod | Visar driftläge respektive utgångstillstånd |
+| `LED0` / `Operation Mode LED` (LED1) | Lägeslysdiod 0 / lägeslysdiod 1 | Visar tillsammans `Operation Mode` och pågående aktivitet |
+| `Output State LED` (LED2) | Utgångslysdiod | Visar utgångstillstånd |
 | `Commissioning` | Idrifttagning | Matter-processen för att lägga till enheten |
 | `Pairing Timeout` | Parkopplingstimeout | Preliminärt 3 min, sedan återgång till `LOCAL` |
 | `Slow Blink` | Långsamt blink | 1 s tänd / 1 s släckt |
 | `Fast Blink` | Snabbt blink | 0,25 s tänd / 0,25 s släckt (2 Hz) |
+| `Inverted Fast Blink` | Inverterat snabbt blink | Båda lägeslysdioderna blinkar snabbt med 180° fasförskjutning; visar fel |
 | `Power-loss Recovery` | Återstart efter strömavbrott | `Output State` sätts alltid till `OFF` |
 | `Measurement` | Mätning | Kontinuerlig; värdena visas i `OPERATIONAL`, även vid `OFF` |
 | `Decommissioning` | Avregistrering | Lämna `PAIRING`/`Fabric`; metod ska undersökas |
