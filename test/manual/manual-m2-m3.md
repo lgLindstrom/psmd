@@ -3,7 +3,7 @@
 **Power Switch and Measurement Device (PSMD)**
 
 > Related: [`../../docs/project.md`](../../docs/project.md), [`../../docs/specification.md`](../../docs/specification.md),
-> [`../../docs/decisions.md`](../../docs/decisions.md), [`../../docs/manual.md`](../../docs/manual.md)
+> [`../../docs/questions.md`](../../docs/questions.md), [`../../docs/decisions/README.md`](../../docs/decisions/README.md), [`../../docs/manual.md`](../../docs/manual.md)
 
 > **Owner:** the manual tests that verify M2 (pairing with Home Assistant) and
 > M3 (development board, `Operation Mode`, button and LEDs) on the development
@@ -94,7 +94,7 @@ Run them in order; each one starts from the state the previous case left.
 | TC-01 – TC-15 | pass / fail / not run, with a note per failure |
 
 A failed case is recorded as an open question or gap in
-[`../../docs/decisions.md`](../../docs/decisions.md) when it needs a decision, and the result of
+[`../../docs/questions.md`](../../docs/questions.md) when it needs a decision, and the result of
 M2 and M3 is recorded in the firmware increment table in
 [`../../docs/project.md`](../../docs/project.md) §4.
 

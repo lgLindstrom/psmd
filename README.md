@@ -88,7 +88,7 @@ documentation index is in [`docs/README.md`](docs/README.md).
 - A comment in a `.c` file says only what the code cannot: why, hardware
   behaviour, timing, an error contract. One line, in English.
 - No commented-out code, and no `TODO` without a decision ID from
-  [`docs/decisions.md`](docs/decisions.md).
+  [`docs/questions.md`](docs/questions.md).
 
 ## Troubleshooting
 

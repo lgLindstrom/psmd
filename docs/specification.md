@@ -2,13 +2,14 @@
 
 **Power Switch and Measurement Device (PSMD)**
 
-> Related: [`decisions.md`](decisions.md), [`manual.md`](manual.md),
-> [`glossary.md`](glossary.md)
+> Related: [`questions.md`](questions.md), [`decisions/`](decisions/README.md),
+> [`manual.md`](manual.md), [`glossary.md`](glossary.md)
 
 > **Owner:** operation modes, button, LEDs, `Power-up`, measurement,
 > requirements, architecture, data model, Matter integration and build
 > environment.
-> **Read when needed:** [`decisions.md`](decisions.md) for open questions and
+> **Read when needed:** [`questions.md`](questions.md) and
+> [`decisions/`](decisions/README.md) for open questions and
 > unknown values, and
 > [`lookup/matter-1.6.1/INDEX.md`](lookup/matter-1.6.1/INDEX.md) for the Matter
 > extracts (search there, do not read the whole text files).
@@ -27,7 +28,7 @@ interface to the **Measurement Unit (MU)**.
 user's point of view, and this document is derived from it. The `Manual` column
 in the behavior tables (§3–10) shows which part of the manual each behavior comes
 from. Behavior the manual states and this document lacks is a gap: it is
-recorded in [`decisions.md`](decisions.md) and added here.
+recorded in [`questions.md`](questions.md) and added here.
 
 The document describes the **intended architecture**. Exact implementation,
 software version and hardware target are not decided yet. Electrical safety,
@@ -133,12 +134,16 @@ GPIO's internal pull-up (`TBD-C20`).
 Both LEDs are off when PSMD has no power; the fast blink at `Power-up` is the
 only indication that the device is powered.
 
-Source: [manual.md §5.1](manual.md), [manual.md §6.1](manual.md), [manual.md §8](manual.md).
+Source: [manual.md §5.1](manual.md), [manual.md §6.1](manual.md), [manual.md §9](manual.md).
 
 The development board has both LEDs (`TBD-C20`). The `Output State LED` is on the
 `Output State` line and has no pin of its own, so it shows the state and follows
 the relay; `Output State` is also observed in Home Assistant and in the log
 (§14).
+
+Two additional LEDs that show device status are a new feature (`TBD-43`); their
+names, patterns and pins are not decided, and the two existing LEDs keep their
+behavior.
 
 ## 7. Power-up and persistence
 
@@ -220,11 +225,11 @@ specification in this document.
 | REQ-F-004 | `MU` shall measure continuously, independent of `Operation Mode`; `MC` shall read and report measured values only in `OPERATIONAL`. | K1 | Measured values continue to change in `LOCAL` and `PAIRING`, and no measured values are published there. | §8 | [manual.md §6.3](manual.md) | [ ] | Confirmed |
 | REQ-F-005 | `Operation Mode LED` and `Output State LED` shall follow the specified patterns. | K1 | Blink and light patterns match the specification. | §6 | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) | [ ] | Confirmed |
 | REQ-F-006 | `LOCAL` shall work without a cloud service or an internet connection, and without sending data outside the local network. | K1 | With the network disabled, `Short Press` still toggles `Output State`. | §2, §9 | [manual.md §2.1](manual.md) [manual.md §4.3](manual.md) | [ ] | Confirmed |
-| REQ-F-007 | Measured values shall be computed and reported also when no `Load` is connected. | K1 | Instantaneous values are reported as 0 with no load in `OPERATIONAL`; accumulated energy keeps its value. | §8 | [manual.md §6.3](manual.md) [manual.md §8](manual.md) | [ ] | Confirmed |
+| REQ-F-007 | Measured values shall be computed and reported also when no `Load` is connected. | K1 | Instantaneous values are reported as 0 with no load in `OPERATIONAL`; accumulated energy keeps its value. | §8 | [manual.md §6.3](manual.md) [manual.md §9](manual.md) | [ ] | Confirmed |
 | REQ-F-008 | Accumulated energy shall be owned by `MU` and continue independently of `Operation Mode`, `MC` power-up and `MU` power loss (`TBD-12`). | K1 | Energy grows while `MC` is in `LOCAL`/`PAIRING`, does not reset on an `MC` restart, and `MU` restores its last value after a power loss. | §8 | [manual.md §6.3](manual.md) | [ ] | Confirmed |
 
 Non-functional requirements and concrete acceptance tests tied to each
-requirement are still missing; see the gap in [`decisions.md`](decisions.md).
+requirement are still missing; see the gap in [`questions.md`](questions.md).
 
 ### Test strategy
 
@@ -398,5 +403,9 @@ channels, so it is configured on the controller and never in PSMD (`TBD-C24`).
 
 ## 15. Security and updates
 
-Matter attestation, key management, secure storage and possible OTA updates are
-not investigated yet. No requirements or solutions are decided.
+Matter attestation, key management and secure storage are not investigated yet.
+OTA firmware update is a new feature (`TBD-41`): the partition table reserves two
+OTA slots, but no update path, trigger, security or rollback behavior is decided
+or implemented. Updating the `MU` by transferring an image from Home Assistant
+with Matter BDX is a separate new feature (`TBD-42`); neither the protocol on the
+Home Assistant side nor the transfer to the `MU` is specified.

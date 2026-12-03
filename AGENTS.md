@@ -16,13 +16,14 @@ agent needs on top of it:
   view. `docs/specification.md` and `docs/glossary.md` are derived from it – the
   specification adds implementation, requirements, architecture, data model and
   the Matter integration; the glossary adds the terms. Behavior the manual has
-  and the specification lacks is a gap: record it in `docs/decisions.md`, do not
+  and the specification lacks is a gap: record it in `docs/questions.md`, do not
   invent it in the specification.
 - `docs/project.md` owns what is done when: phases, order, dependencies and exit
-  criteria. `docs/decisions.md` owns the IDs of open questions and gaps.
+  criteria. `docs/questions.md` owns the IDs of open questions and gaps;
+  `docs/decisions/` holds one record per decided question.
 - `docs/hardware.md` owns what the firmware specification does not: connectors,
   electrical safety, environment and technical data. Those questions stay there
-  and in `docs/decisions.md`; they are not written into the specification.
+  and in `docs/questions.md`; they are not written into the specification.
 - `docs/lookup/matter-1.6.1/` is read-only. Do not edit the PDFs, `text/`, or
   `extract_text.py`; search `text/*.txt` with grep rather than reading whole
   files (they are large). The `matter-lookup` subagent does this for you.
@@ -43,16 +44,16 @@ magnitude more than reading too few.
 
 | Task | Always read | Read on demand | Do not read |
 | --- | --- | --- | --- |
-| Manual text | `docs/manual.md` | `specification.md` §3–9, `decisions.md` (unknown values), `grep` on the term in `glossary.md` | Matter extracts |
-| Specification (all) | `docs/specification.md` | `decisions.md` | `manual.md`, Matter extracts |
+| Manual text | `docs/manual.md` | `specification.md` §3–9, `questions.md` (unknown values), `grep` on the term in `glossary.md` | Matter extracts |
+| Specification (all) | `docs/specification.md` | `questions.md`, `decisions/` | `manual.md`, Matter extracts |
 | Architecture / Matter | `specification.md` §2, §11–15, `docs/lookup/matter-1.6.1/INDEX.md` | targeted `grep` in `text/*.txt` | whole `text/*.txt`, PDFs, `manual.md` |
 | ESP-IDF / ESP-Matter API | `docs/lookup/esp-idf.md` | targeted `grep` in `$IDF_PATH/docs/en/` or in `managed_components/espressif__esp_matter/` | whole doc trees, `$IDF_PATH` in a codegraph index (734 MB) |
 | Firmware / C code | the `main/`, `components/` and `test/` files the task touches | `specification.md` §3–9 and §14 (behavior, build), the ESP-IDF project standard in `README.md`, the `esp-idf` skill | `manual.md`, Matter extracts |
-| Requirements | `specification.md` §10 | `decisions.md` | Matter extracts, `manual.md` |
-| Decision / open question | `decisions.md` (grep on the ID or topic) | the document the question concerns | everything else |
-| Gap (what is missing) | `decisions.md` (gaps) | `specification.md` §2, §11–15 (where the gap gets filled in) | `manual.md`, Matter extracts |
-| Plan, order, next phase | `docs/project.md` | `decisions.md` for the ID of a work item | `manual.md`, Matter extracts |
-| Connector, electrical safety, environment, technical data | `docs/hardware.md` | `decisions.md` for the IDs, `manual.md` §3, §7, §11 | `specification.md`, Matter extracts |
+| Requirements | `specification.md` §10 | `questions.md` | Matter extracts, `manual.md` |
+| Decision / open question | `questions.md` (open), `decisions/` (decided); grep on the ID or topic | the document the question concerns | everything else |
+| Gap (what is missing) | `questions.md` (gaps) | `specification.md` §2, §11–15 (where the gap gets filled in) | `manual.md`, Matter extracts |
+| Plan, order, next phase | `docs/project.md` | `questions.md` for the ID of a work item | `manual.md`, Matter extracts |
+| Connector, electrical safety, environment, technical data | `docs/hardware.md` | `questions.md` for the IDs, `manual.md` §3, §8, §12 | `specification.md`, Matter extracts |
 | Index / structure | `docs/README.md` | – | everything else |
 | Terminology | only the matching `grep` hits in `glossary.md` | – | `glossary.md` in full |
 | Branch / commit | `docs/README.md` §Workflow | – | everything else |
@@ -67,11 +68,12 @@ Rules:
   readable anyway.
 - Read sections, not files: `grep -n '^##' file.md` first, then `read` with
   `offset`/`limit`.
-- Grep `decisions.md` and `glossary.md` for the specific ID or term instead of
+- Grep `questions.md` and `glossary.md` for the specific ID or term instead of
   loading the whole file.
-- Every document except `docs/README.md` and `matter-1.6.1/INDEX.md` has an
-  **Owner** / **Read when needed** block (around lines 9–17). That block is
-  enough to decide whether the file is needed.
+- Every document has an **Owner** / **Read when needed** block (around lines
+  9–17), except `docs/README.md`, `matter-1.6.1/INDEX.md` and the records in
+  `docs/decisions/`; the directory index carries it for its records. That block
+  is enough to decide whether the file is needed.
 - `docs/README.md` §Topic map is the human view (keyword → document); where it
   disagrees with the table above, the table above wins.
 
@@ -95,17 +97,19 @@ Rules:
   when editing; do not renumber sections without updating cross-references.
 - Placeholders look like `[text]`. Do **not** invent values to fill them. If a
   fact is unknown or undecided, leave the placeholder and add or update an entry
-  in `docs/decisions.md` with a source ID.
+  in `docs/questions.md` with a source ID.
 - `docs/manual.md` is a user manual for the intended end product and contains
-  **no references to the project**: no links or pointers to `decisions.md`,
-  `glossary.md`, `specification.md`, `docs/…`, `TBD-*`/`GAP-*`/`K*` IDs, and no
+  **no references to the project**: no links or pointers to `questions.md`,
+  `decisions/`, `glossary.md`, `specification.md`, `docs/…`,
+  `TBD-*`/`GAP-*`/`K*` IDs, and no
   cross-references to other manual sections. The placeholder stays in
   `docs/manual.md`; the unknown is still recorded separately in
-  `docs/decisions.md` with a source ID (not linked from the manual).
+  `docs/questions.md` with a source ID (not linked from the manual).
   `docs/glossary.md` stays the source of truth for term names and
   `docs/specification.md` stays derived from `docs/manual.md`.
-- When a question in `docs/decisions.md` is decided, move it to “Decided
-  questions” and apply the decision in the relevant document.
+- When a question in `docs/questions.md` is decided, move it to
+  `docs/decisions/`, add it to that directory's index, and apply the decision in
+  the relevant document.
 
 ## Verification
 

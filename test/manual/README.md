@@ -3,7 +3,7 @@
 **Power Switch and Measurement Device (PSMD)**
 
 > Related: [`../../docs/specification.md`](../../docs/specification.md),
-> [`../../docs/project.md`](../../docs/project.md), [`../../docs/decisions.md`](../../docs/decisions.md)
+> [`../../docs/project.md`](../../docs/project.md), [`../../docs/questions.md`](../../docs/questions.md), [`../../docs/decisions/README.md`](../../docs/decisions/README.md)
 
 > **Owner:** the manual test plans that verify a build on the development board.
 > **Read when needed:** before testing a build on the board, and when recording
@@ -101,7 +101,7 @@ lines:
 - A plan records the firmware commit, the board's MAC and pass/fail per case.
 - The result of an increment goes into [`../../docs/project.md`](../../docs/project.md) §4.
 - A failure that needs a decision is recorded in
-  [`../../docs/decisions.md`](../../docs/decisions.md); a missing requirement is a gap there.
+  [`../../docs/questions.md`](../../docs/questions.md); a missing requirement is a gap there.
 
 ## 5. Record the result
 
@@ -182,6 +182,6 @@ only a two-character code, so it is the controller's `XX` placeholder
 (`TBD-C24`).
 
 A failed case is recorded as an open question or gap in
-[`../../docs/decisions.md`](../../docs/decisions.md) when it needs a decision, and the result of
+[`../../docs/questions.md`](../../docs/questions.md) when it needs a decision, and the result of
 the increment is recorded in the firmware increment table in
 [`../../docs/project.md`](../../docs/project.md) §4.

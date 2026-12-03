@@ -3,13 +3,13 @@
 **Power Switch and Measurement Device (PSMD)**
 
 > Related: [`manual.md`](manual.md), [`specification.md`](specification.md),
-> [`decisions.md`](decisions.md)
+> [`questions.md`](questions.md)
 
 > **Owner:** mains connectors, electrical safety and ratings, the environment the
 > device tolerates, and technical/mechanical data – the part of the product the
 > firmware specification does not own.
-> **Read when needed:** [`decisions.md`](decisions.md) for the IDs, and
-> `manual.md` §3, §7 and §11 for what the user is told.
+> **Read when needed:** [`questions.md`](questions.md) for the IDs, and
+> `manual.md` §3, §8 and §12 for what the user is told.
 
 ## 1. Scope
 
@@ -22,7 +22,7 @@ are owned here and referred to from the specification.
 `[...]` until they are decided.
 
 Nothing here is decided. The open values and their IDs (`TBD-13`–`TBD-15`,
-`TBD-23`, `TBD-25`–`TBD-27`) are in [`decisions.md`](decisions.md) under
+`TBD-23`, `TBD-25`–`TBD-27`) are in [`questions.md`](questions.md) under
 **Hardware and electrical safety**, with the manual sections each one affects.
 
 ## 2. Radio
