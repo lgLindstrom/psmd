@@ -117,6 +117,8 @@ if command -v uvx >/dev/null 2>&1; then
   exec uvx --python 3.12 --with 'mcp<2' esp-idf-mcp "$@"
 elif command -v esp-idf-mcp >/dev/null 2>&1; then
   exec esp-idf-mcp "$@"
+elif [ -x "$HOME/.local/share/esp-idf-mcp/venv/bin/esp-idf-mcp" ]; then
+  exec "$HOME/.local/share/esp-idf-mcp/venv/bin/esp-idf-mcp" "$@"
 else
   echo "esp-idf-mcp not found: install uv (for uvx) or 'pip install \"esp-idf-mcp\" \"mcp<2\"'" >&2
   exit 127
