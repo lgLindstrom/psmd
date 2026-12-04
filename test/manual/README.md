@@ -23,6 +23,7 @@ their acceptance criteria are in [`../../docs/specification.md`](../../docs/spec
 | [`manual-matter.md`](manual-matter.md) | `Commissioning`, the identity Home Assistant shows, control from Home Assistant, reconnect, decommissioning, the `Matter Server` node, `Pairing Timeout`, removing the device while another administrator exists. | `MT-01`–`MT-11` | Run 2026-11-26; `MT-06`, `MT-07` not run |
 | [`manual-m5-measurement.md`](manual-m5-measurement.md) | The Electrical Sensor, the seven instantaneous values in Home Assistant, the 5 s reporting and the values across `Operation Mode` and `Output State`. | `MV-01`–`MV-07` | Run 2026-11-28, pass |
 | [`manual-m6-energy.md`](manual-m6-energy.md) | Electrical Energy Measurement, `CumulativeEnergyImported`, the energy in Home Assistant, across `Operation Mode` and power loss (`TBD-12`), and that energy reset is deferred (`TBD-38`). | `EV-01`–`EV-07` | Not run |
+| [`manual-m8-ota.md`](manual-m8-ota.md) | Matter OTA (`TBD-41`): the requestor, the update offer from Home Assistant, install, power loss, rollback, failure and the `Operation Mode LED`. Version and vendor/product matching, and fabric access, are Matter's and are not retested (`OTA-04`/`OTA-05`/`OTA-10`); rollback is ESP-IDF's and is covered by `OTA-08` (`OTA-07`). | `OTA-01`–`OTA-03`, `OTA-06`, `OTA-08`, `OTA-09` | Run 2026-12-04; `OTA-03`, `OTA-06`, `OTA-08`, `OTA-09` pass |
 | [`manual-m2-m3.md`](manual-m2-m3.md) | Historical: M2 and M3 as they were written and run. | `TC-01`–`TC-15` | Kept as the M2/M3 record; superseded by the three plans above |
 
 The two LEDs are covered: `Output State LED` is on the `Output State` line and
@@ -88,14 +89,17 @@ lines:
 | `psmd_main: Fabric removed (<n> left)` | A `Fabric` was removed; `<n>` remain. Only 0 makes the device commissionable again. |
 | `psmd_main: Wi-Fi credentials erased` | The last `Fabric` was removed, so the network configuration is gone too. |
 | `psmd_main: Decommissioning` | A `Long Press` in `PAIRING` erased the Fabric. |
+| `psmd_main: OTA: <state>` | The requestor changed state: `download in progress`, `download complete`, `apply in progress`, `apply complete`, `download failed`, `download aborted` or `apply failed`. |
+| `psmd_main: OTA image state: <state>` | The running slot's OTA state at boot: `PENDING_VERIFY` on the first boot of a new image, `VALID` after confirmation, `UNDEFINED` for a slot flashed with `esptool`. |
+| `psmd_main: OTA image confirmed` | The new image called `esp_ota_mark_app_valid_cancel_rollback()`. |
 | `chip[SVR]: SetupQRCode: [...]` and the manual code | The onboarding payload. |
 
 ## 4. Conventions
 
 - A test case ID is `<plan prefix>-NN` and unique in the library: `PU` for
   `Power-up`, `LC` for local control, `MT` for Matter, `MV` for measured
-  values. `TC-NN` is used only by the historical plan, where it is unique
-  within that plan.
+  values, `EV` for energy and `OTA` for OTA. `TC-NN` is used only by the
+  historical plan, where it is unique within that plan.
 - A case names the requirement it verifies when one exists
   ([`../../docs/specification.md`](../../docs/specification.md) §10).
 - A plan records the firmware commit, the board's MAC and pass/fail per case.
@@ -110,7 +114,7 @@ lines:
 | Date | |
 | Firmware | commit and build time |
 | Board | MAC printed at boot |
-| Plan | `PU`, `LC`, `MT` or `MV`, and the cases run |
+| Plan | `PU`, `LC`, `MT`, `MV`, `EV` or `OTA`, and the cases run |
 | Result | pass / fail / not run, with a note per failure |
 
 ### Run 2026-11-26

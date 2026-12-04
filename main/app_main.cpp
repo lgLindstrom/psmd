@@ -31,6 +31,7 @@
 #include <esp_err.h>
 #include <esp_log.h>
 #include <esp_mac.h>
+#include <esp_ota_ops.h>
 #include <nvs_flash.h>
 
 #include <cstdio>
@@ -38,6 +39,7 @@
 
 #include <esp_matter.h>
 #include <esp_matter_data_model_provider.h>
+#include <esp_matter_ota.h>
 #include <app/clusters/electrical-energy-measurement-server/electrical-energy-measurement-server.h>
 #include <app/clusters/electrical-power-measurement-server/ElectricalPowerMeasurementDelegate.h>
 #include <platform/CHIPDeviceLayer.h>
@@ -85,6 +87,77 @@ static void log_fabrics(const char *when)
                  (unsigned)fabric.GetFabricIndex(), (unsigned long long)fabric.GetCompressedFabricId(),
                  (unsigned long long)fabric.GetFabricId(), (unsigned long long)fabric.GetNodeId(),
                  (unsigned)fabric.GetVendorId());
+    }
+}
+
+static const char *ota_event_name(chip::DeviceLayer::OtaState state)
+{
+    switch (state) {
+    case chip::DeviceLayer::kOtaSpaceAvailable:
+        return "space available";
+    case chip::DeviceLayer::kOtaDownloadInProgress:
+        return "download in progress";
+    case chip::DeviceLayer::kOtaDownloadComplete:
+        return "download complete";
+    case chip::DeviceLayer::kOtaDownloadFailed:
+        return "download failed";
+    case chip::DeviceLayer::kOtaDownloadAborted:
+        return "download aborted";
+    case chip::DeviceLayer::kOtaApplyInProgress:
+        return "apply in progress";
+    case chip::DeviceLayer::kOtaApplyComplete:
+        return "apply complete";
+    case chip::DeviceLayer::kOtaApplyFailed:
+        return "apply failed";
+    default:
+        return "unknown";
+    }
+}
+
+static const char *ota_image_state_name(esp_ota_img_states_t state)
+{
+    switch (state) {
+    case ESP_OTA_IMG_NEW:
+        return "NEW";
+    case ESP_OTA_IMG_PENDING_VERIFY:
+        return "PENDING_VERIFY";
+    case ESP_OTA_IMG_VALID:
+        return "VALID";
+    case ESP_OTA_IMG_INVALID:
+        return "INVALID";
+    case ESP_OTA_IMG_ABORTED:
+        return "ABORTED";
+    case ESP_OTA_IMG_UNDEFINED:
+    default:
+        return "UNDEFINED";
+    }
+}
+
+/* Confirm the running image after an OTA apply. ESP-Matter applies the image
+ * but leaves the confirmation to the application; a reset before this call
+ * rolls back to the previous slot (TBD-41). */
+static void confirm_ota_image(void)
+{
+    const esp_partition_t *running = esp_ota_get_running_partition();
+    if (running == nullptr) {
+        ESP_LOGW(TAG, "OTA running partition not found");
+        return;
+    }
+    esp_ota_img_states_t state;
+    esp_err_t err = esp_ota_get_state_partition(running, &state);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "OTA state unavailable: %s", esp_err_to_name(err));
+        return;
+    }
+    ESP_LOGI(TAG, "OTA image state: %s", ota_image_state_name(state));
+    if (state != ESP_OTA_IMG_PENDING_VERIFY) {
+        return;
+    }
+    err = esp_ota_mark_app_valid_cancel_rollback();
+    if (err == ESP_OK) {
+        ESP_LOGI(TAG, "OTA image confirmed");
+    } else {
+        ESP_LOGE(TAG, "OTA image confirm failed: %s", esp_err_to_name(err));
     }
 }
 
@@ -368,6 +441,27 @@ static void app_event_cb(const ChipDeviceEvent *event, intptr_t arg)
         }
         break;
     }
+    case chip::DeviceLayer::DeviceEventType::kOtaStateChanged: {
+        chip::DeviceLayer::OtaState ota = event->OtaStateChanged.newState;
+        switch (ota) {
+        case chip::DeviceLayer::kOtaDownloadInProgress:
+        case chip::DeviceLayer::kOtaDownloadComplete:
+        case chip::DeviceLayer::kOtaApplyInProgress:
+        case chip::DeviceLayer::kOtaApplyComplete:
+            psmd_mode_ota(true, false);
+            break;
+        case chip::DeviceLayer::kOtaDownloadFailed:
+        case chip::DeviceLayer::kOtaDownloadAborted:
+        case chip::DeviceLayer::kOtaApplyFailed:
+            psmd_mode_ota(false, true);
+            break;
+        default:
+            // kOtaSpaceAvailable is not a transition; keep the current pattern.
+            break;
+        }
+        ESP_LOGI(TAG, "OTA: %s", ota_event_name(ota));
+        break;
+    }
     default:
         break;
     }
@@ -451,6 +545,12 @@ extern "C" void app_main()
     ESP_ERROR_CHECK(esp_matter::start(app_event_cb));
     store_serial_number();
 
+    /* Detect a stalled OTA download: the requestor's watchdog defaults to 6 h
+     * (DefaultOTARequestorDriver.h), not the 300 s its header claims. */
+    esp_matter_ota_config_t ota_config = {};
+    ota_config.watchdog_timeout = 300;
+    ESP_ERROR_CHECK(esp_matter_ota_requestor_set_config(ota_config));
+
     /* 4. Post-start attributes. `Accuracy` is mandatory in Electrical Energy
      *    Measurement; one range is required. Values are placeholders until MU
      *    calibration (`TBD-28`, `GAP-02`), `MeasurementType` = ElectricalEnergy,
@@ -499,6 +599,10 @@ extern "C" void app_main()
     ESP_ERROR_CHECK(psmd_mode_init(commissioned, &callbacks));
     ESP_ERROR_CHECK(psmd_measure_start(report_measurement));
     ESP_ERROR_CHECK(psmd_button_init(psmd_mode_button_event));
+
+    /* Every boot path is up: confirm a pending OTA image, so the bootloader
+     * keeps it instead of rolling back on the next reset (TBD-41). */
+    confirm_ota_image();
 
     /* 6. Pair only on Long Press: close the window ESP-Matter opens at Power-up,
      *    so the device is never pairable outside PAIRING and its slow blink. */

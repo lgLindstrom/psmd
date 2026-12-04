@@ -236,9 +236,12 @@ En befintlig parkoppling kan tas bort från PSMD. Metoden är inte fastställd.
 
 ### 7.1 OTA
 
-[PSMD tar emot och installerar ny mjukvara trådlöst (OTA) via Home Assistant.
-Hur uppdateringen startas, vilka versioner som stöds och vad som visas under
-uppdateringen är inte fastställt.]
+PSMD tar emot och installerar ny mjukvara trådlöst (OTA) via Home Assistant.
+Home Assistant visar när en ny version finns och startar uppdateringen; den
+kräver ingen åtgärd på enheten. Under uppdateringen visar lägeslysdioderna att
+en uppdatering pågår. Om uppdateringen misslyckas behåller PSMD den tidigare
+versionen och visar att uppdateringen misslyckades. När uppdateringen är klar
+startar enheten om med den nya versionen.
 
 ### 7.2 MCU
 

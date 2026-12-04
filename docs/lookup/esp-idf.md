@@ -105,7 +105,7 @@ versions.
 | Stored `Output State`, `Power-up` | Storage API → Non-Volatile Storage Library | `api-reference/storage/` |
 | Wi-Fi and provisioning (`TBD-C13`) | Networking APIs → Wi-Fi; Provisioning API | `api-reference/network/`, `api-reference/provisioning/` |
 | Matter endpoints and clusters | ESP-Matter, not ESP-IDF | `managed_components/espressif__esp_matter/components/` |
-| OTA (`TBD-41`) | System API → ESP HTTPS OTA, Over The Air Updates | `api-reference/system/` |
+| OTA (`TBD-41`) | System API → Over The Air Updates (slots, rollback, `esp_ota_*`); Matter OTA requestor in ESP-Matter | `api-reference/system/`, `managed_components/espressif__esp_matter/` |
 | Logging and troubleshooting | System API → Logging library, Console, Watchdogs | `api-reference/system/` |
 | Partition table and app format | API Guides → Partition Tables; System API → App Image Format | `api-guides/`, `api-reference/system/` |
 

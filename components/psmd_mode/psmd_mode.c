@@ -10,12 +10,16 @@
 static const char *TAG = "psmd_mode";
 
 #define STARTUP_BLINK_US (5 * 1000 * 1000)
+#define OTA_FAILED_US    (10 * 1000 * 1000)
 
 static psmd_mode_t s_mode = PSMD_MODE_LOCAL;
 static psmd_mode_callbacks_t s_callbacks;
 static bool s_initialized;
 static bool s_startup = false;   /* Fast Blink for 5 s at Power-up. */
+static bool s_ota_active;        /* Downloading or applying an OTA image. */
+static bool s_ota_failed;        /* Failure pattern for 10 s. */
 static esp_timer_handle_t s_startup_timer;
+static esp_timer_handle_t s_ota_timer;
 
 static const char *mode_name(psmd_mode_t mode)
 {
@@ -30,9 +34,15 @@ static const char *mode_name(psmd_mode_t mode)
     }
 }
 
-/* The startup blink is not a mode: it overrides the mode's pattern for 5 s. */
+/* OTA and the startup blink are not modes: they override the mode's pattern
+ * (TBD-43 precedence). Only LED1 exists on the development board (GAP-02), so
+ * the failure shows its half of Inverted Fast Blink. */
 static void apply_pattern(void)
 {
+    if (s_ota_active || s_ota_failed) {
+        psmd_led_set_pattern(PSMD_LED_PATTERN_FAST_BLINK);
+        return;
+    }
     if (s_startup) {
         psmd_led_set_pattern(PSMD_LED_PATTERN_FAST_BLINK);
         return;
@@ -67,6 +77,12 @@ static void startup_done(void *arg)
     apply_pattern();
 }
 
+static void ota_failed_done(void *arg)
+{
+    s_ota_failed = false;
+    apply_pattern();
+}
+
 esp_err_t psmd_mode_init(bool commissioned, const psmd_mode_callbacks_t *callbacks)
 {
     if (callbacks != NULL) {
@@ -80,6 +96,12 @@ esp_err_t psmd_mode_init(bool commissioned, const psmd_mode_callbacks_t *callbac
         .name = "psmd_mode_startup",
     };
     ESP_RETURN_ON_ERROR(esp_timer_create(&timer_args, &s_startup_timer), TAG, "timer create failed");
+
+    const esp_timer_create_args_t ota_timer_args = {
+        .callback = ota_failed_done,
+        .name = "psmd_mode_ota",
+    };
+    ESP_RETURN_ON_ERROR(esp_timer_create(&ota_timer_args, &s_ota_timer), TAG, "OTA timer create failed");
 
     s_startup = true;
     apply_pattern();
@@ -149,4 +171,18 @@ void psmd_mode_window_closed(bool commissioned)
 void psmd_mode_fabric_removed(void)
 {
     set_mode(PSMD_MODE_LOCAL);
+}
+
+void psmd_mode_ota(bool active, bool failed)
+{
+    if (!s_initialized) {
+        return;
+    }
+    s_ota_active = active;
+    s_ota_failed = failed;
+    (void)esp_timer_stop(s_ota_timer);
+    if (failed) {
+        (void)esp_timer_start_once(s_ota_timer, OTA_FAILED_US);
+    }
+    apply_pattern();
 }

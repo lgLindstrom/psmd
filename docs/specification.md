@@ -238,6 +238,7 @@ specification in this document.
 | REQ-F-006 | `LOCAL` shall work without a cloud service or an internet connection, and without sending data outside the local network. | K1 | With the network disabled, `Short Press` still toggles `Output State`. | §2, §9 | [manual.md §2.1](manual.md) [manual.md §4.3](manual.md) | [ ] | Confirmed |
 | REQ-F-007 | Measured values shall be computed and reported also when no `Load` is connected. | K1 | Instantaneous values are reported as 0 with no load in `OPERATIONAL`; accumulated energy keeps its value. | §8 | [manual.md §6.3](manual.md) [manual.md §9](manual.md) | [ ] | Confirmed |
 | REQ-F-008 | Accumulated energy shall be owned by `MU` and continue independently of `Operation Mode`, `MC` power-up and `MU` power loss (`TBD-12`). | K1 | Energy grows while `MC` is in `LOCAL`/`PAIRING`, does not reset on an `MC` restart, and `MU` restores its last value after a power loss. | §8 | [manual.md §6.3](manual.md) | [ ] | Confirmed |
+| REQ-F-009 | PSMD shall accept and install a Matter OTA image from Home Assistant, and keep the previous firmware if the new image does not confirm its first boot (`TBD-41`). | K1 | Home Assistant offers an image with a higher version and the device reports the new version after the update; a power loss during download or before the first boot is confirmed leaves a working device. | specification.md §15 | [manual.md §7.1](manual.md) | [ ] | Confirmed |
 
 Non-functional requirements and concrete acceptance tests tied to each
 requirement are still missing; see the gap in [`questions.md`](questions.md).
@@ -414,11 +415,39 @@ channels, so it is configured on the controller and never in PSMD (`TBD-C24`).
 
 ## 15. Security and updates
 
-Matter attestation, key management and secure storage are not investigated yet.
-OTA firmware update is a new feature (`TBD-41`): the partition table reserves two
-OTA slots, but no update path, trigger, security or rollback behavior is decided
-or implemented. Updating the `MU` by transferring an image from Home Assistant
-with Matter BDX is a separate new feature (`TBD-42`); neither the protocol on the
-Home Assistant side nor the transfer to the `MU` is specified. The LEDs show
-update progress and failure as specified in §6 (`TBD-43`); the rest of the
-update behavior is open.
+Matter attestation, key management and secure storage are not investigated yet;
+authentication of a production image is open (`TBD-44`).
+
+Firmware update is Matter OTA (`TBD-41`): the OTA Software Update Requestor
+cluster (`0x002A`) on the root endpoint, enabled with
+`CONFIG_ENABLE_OTA_REQUESTOR=y` in `sdkconfig.defaults`. PSMD implements only the
+requestor; the provider is the Matter controller. Home Assistant's Matter Server
+serves a Matter OTA image over BDX: with `enable_test_net_dcl` from
+`/config/updates`, for a certified product from the DCL. The update is started
+from Home Assistant; PSMD has no button or gesture for it. The image is
+`build/psmd.bin` wrapped by `ota_image_tool.py` with the vendor and product IDs,
+a higher numeric `SoftwareVersion` and a SHA-256 digest. ESP-Matter decodes the
+Matter header and writes the inactive `ota_0`/`ota_1` slot, and `esp_ota_end`
+validates the ESP-IDF app image (checksum and chip ID); the Matter digest is not
+verified on the device, only by the provider that serves the image.
+
+The image is confirmed with `esp_ota_mark_app_valid_cancel_rollback()` at the
+end of the boot sequence (board, Matter, mode, measurement and button started),
+with `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`. A crash or power loss before the
+confirmation rolls back to the previous slot; a power loss during download
+leaves the running app untouched, and the OTA data partition is written in two
+sectors. The image is applied with the default 5 s delay before restart
+(`CONFIG_OTA_AUTO_REBOOT_ON_APPLY`). `esp_matter_ota_requestor_set_config()` sets
+the requestor watchdog to 300 s, so a provider that disappears mid-transfer is
+declared failed instead of staying in progress for the 6 h default.
+
+The 4 MB partition table keeps its two 1.875 MB slots. With the requestor and
+rollback enabled the image is 1,870,864 B of 1,966,080 B, 95,216 B (4.8 %) free
+(measured 2026-12-03, `TBD-41`); a change that grows the image beyond that needs
+an 8 MB flash decision. The `Operation Mode LED` (`LED1`) fast-blinks while an
+update is downloaded or applied and for 10 s after a failure; `LED0`, the other
+half of the pattern, is not implemented yet (`GAP-02`).
+
+Updating the `MU` by transferring an image from Home Assistant with Matter BDX
+is a separate new feature (`TBD-42`); neither the protocol on the Home Assistant
+side nor the transfer to the `MU` is specified.

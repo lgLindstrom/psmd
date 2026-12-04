@@ -33,6 +33,21 @@ documentation index is in [`docs/README.md`](docs/README.md).
 - Built and flashed through the `esp-idf` MCP, never by hand.
 - Target: `esp32c6` (`TBD-C17`).
 
+## OTA
+
+- `CONFIG_ENABLE_OTA_REQUESTOR=y` (`TBD-41`): PSMD is a Matter OTA requestor;
+  Home Assistant's Matter Server is the provider.
+- `python3 scripts/make_ota_image.py` wraps `build/psmd.bin` in a Matter OTA
+  image with the vendor, product and version from the same `sdkconfig`. Build
+  first, and bump `CONFIG_DEVICE_SOFTWARE_VERSION_NUMBER` and
+  `CONFIG_APP_PROJECT_VER` together for a new release.
+- `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`: `app_main` confirms the new image
+  at the end of the boot sequence; without the confirmation the bootloader rolls
+  back on the next reset.
+- The `Operation Mode LED` (`LED1`) fast-blinks while an update is downloaded or
+  applied and for 10 s after a failure. `LED0` is not on the development board
+  (`GAP-02`), so the inverted failure pattern is not visible yet.
+
 ## Board variants
 
 - The board is chosen with `CONFIG_PSMD_BOARD` (`components/psmd_board/Kconfig`); the

@@ -70,9 +70,9 @@ phase 6, because the dev board and the simulation have no mains side.
 
 ## 4. Firmware increments
 
-This is the order inside phase 6. Every increment ends with something observable
-on the dev board or in Home Assistant, and leaves the documents it touches
-updated.
+This is the order inside phase 6, except `M8`: it depends on M6, not on M7, and
+may be taken before M7. Every increment ends with something observable on the
+dev board or in Home Assistant, and leaves the documents it touches updated.
 
 | # | Increment | What | Exit criteria |
 |---|---|---|---|
@@ -84,12 +84,14 @@ updated.
 | **M5** (implemented, verified 2026-11-28) | Measurement in Matter | Electrical Sensor endpoint, Electrical Power Measurement (all seven instantaneous values, `TBD-C23`) and Power Topology. | Home Assistant shows the values, they follow the simulator and are reported every 5 s. |
 | **M6** (implemented, flashed and booting `OPERATIONAL` on ESP32-C6; `EV-01`–`EV-07` not yet run in Home Assistant) | Energy | Electrical Energy Measurement `0x0091`, `CumulativeEnergyImported` (`EnergyMeasurementStruct`, mWh; IMPE+CUME), `Accuracy` placeholder; `TBD-12`: `MU` keeps the accumulated value across power loss (simulated `MU` in NVS); reset from Home Assistant is deferred (`TBD-38`). | Home Assistant shows the energy increasing, and the behavior across `Power-up` follows `TBD-12`. Reset from Home Assistant is not part of this increment (`TBD-38`). Plan: [`../test/manual/manual-m6-energy.md`](../test/manual/manual-m6-energy.md). |
 | **M7** | Real hardware | The `mu_i2c` backend against the MU interface (`TBD-28`), the pin map and the calibration (`GAP-02`), and the real `PU` replace the simulation. | The same tests pass on the real device; only the backend and the pin map changed. |
+| **M8** (done 2026-12-04: `OTA-03`, `OTA-06`, `OTA-08` and `OTA-09` passed) | OTA | Matter OTA Requestor (`TBD-41`): the root-endpoint cluster, rollback confirmation, one version source, the image build step and the Home Assistant path. It depends on M6, not M7. | The image with the requestor and rollback enabled still fits the slot; Home Assistant offers an OTA image built from `build/psmd.bin`, the device applies it, reports the new version and keeps its `Fabric`; a power cut during download leaves the old version running, and a confirmed image survives a power cycle. Version and vendor/product matching are the provider's, and rollback of an unconfirmed image is ESP-IDF's; neither is retested. Plan: [`../test/manual/manual-m8-ota.md`](../test/manual/manual-m8-ota.md). |
 
 The simulator is not deleted in M7: it stays as a backend for tests.
 
-OTA firmware update is a new feature (`TBD-41`); it is not scheduled in M0–M7.
+OTA firmware update is `M8` (`TBD-41`). It depends on M6, not on M7, and can be
+taken before M7 on the development board.
 Updating the `MU` with an image transferred from Home Assistant over Matter BDX is
-a separate new feature (`TBD-42`), also outside M0–M7.
+a separate new feature (`TBD-42`), also outside M0–M8.
 
 **Remember to implement `TBD-43`:** the patterns for `LED0` and `LED1` are decided
 in [`TBD-43`](decisions/TBD-43-led0-and-led1-mode-patterns.md), but no LED0
