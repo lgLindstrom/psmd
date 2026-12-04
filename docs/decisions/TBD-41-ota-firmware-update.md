@@ -50,15 +50,15 @@ The image is applied with ESP-Matter's default `CONFIG_OTA_AUTO_REBOOT_ON_APPLY=
 
 ## Fit in the partition table
 
-Measured on 2026-12-03 for `esp32c6`; the OTA options and the confirmation code
-are the only differences:
+Measured on 2026-12-04 for `esp32c6`; the OTA options, the confirmation code
+and the watchdog are the only differences:
 
 | Build | `psmd.bin` | Free in the 1,966,080 B slot |
 |---|---|---|
 | Before OTA | 1,817,632 B | 148,448 B (7.6 %) |
-| `CONFIG_ENABLE_OTA_REQUESTOR=y`, rollback and LED state in `app_main` | 1,870,864 B | 95,216 B (4.8 %) |
+| `CONFIG_ENABLE_OTA_REQUESTOR=y`, rollback and LED state in `app_main` | 1,870,992 B | 95,088 B (4.8 %) |
 
-The requestor, confirmation and LED state add 53,232 B. The Matter OTA wrapper
+The requestor, confirmation, LED state and watchdog add 53,360 B. The Matter OTA wrapper
 adds a header and a digest (well under 1 kB), so the image fits both 1.875 MB
 slots. The headroom is small: a change that grows the image by more than about
 93 kB needs an 8 MB flash decision before it is added.

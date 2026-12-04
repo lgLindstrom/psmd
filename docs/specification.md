@@ -442,8 +442,8 @@ the requestor watchdog to 300 s, so a provider that disappears mid-transfer is
 declared failed instead of staying in progress for the 6 h default.
 
 The 4 MB partition table keeps its two 1.875 MB slots. With the requestor and
-rollback enabled the image is 1,870,864 B of 1,966,080 B, 95,216 B (4.8 %) free
-(measured 2026-12-03, `TBD-41`); a change that grows the image beyond that needs
+rollback enabled the image is 1,870,992 B of 1,966,080 B, 95,088 B (4.8 %) free
+(measured 2026-12-04, `TBD-41`); a change that grows the image beyond that needs
 an 8 MB flash decision. The `Operation Mode LED` (`LED1`) fast-blinks while an
 update is downloaded or applied and for 10 s after a failure; `LED0`, the other
 half of the pattern, is not implemented yet (`GAP-02`).
