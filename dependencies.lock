@@ -105,7 +105,7 @@ dependencies:
   idf:
     source:
       type: idf
-    version: 6.1.0
+    version: 6.1.1
 direct_dependencies:
 - espressif/esp_matter
 manifest_hash: 7e072a9bea6f436917efea0f243b9b39fb145275b53e6536a5fa1894ca4a8554

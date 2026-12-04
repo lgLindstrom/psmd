@@ -43,3 +43,5 @@ renumbered. The table keeps the order of the former combined decisions file.
 | TBD-34 | What should `Operation Mode` and the `Operation Mode LED` show between the commissioning window closing (PASE rendezvous complete) and `CommissioningComplete` setting `OPERATIONAL`? | K1 | [TBD-34](TBD-34-mode-during-commissioning.md) |
 | TBD-36 | Should PSMD erase the Wi-Fi credentials when the last `Fabric` is removed, or keep them as Matter does? | K1 | [TBD-36](TBD-36-wifi-credentials-on-last-fabric.md) |
 | TBD-30 | Which values do the mandatory Basic Information attributes carry? | K1 | [TBD-30](TBD-30-basic-information-values.md) |
+| TBD-43 | Which states and patterns should `LED0` and `LED1` show? | K1 | [TBD-43](TBD-43-led0-and-led1-mode-patterns.md) |
+| TBD-41 | How should PSMD receive, verify and apply a firmware update, and what should the user see? | K1, K2, K3 | [TBD-41](TBD-41-ota-firmware-update.md) |

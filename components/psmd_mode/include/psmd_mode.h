@@ -76,6 +76,12 @@ void psmd_mode_window_closed(bool commissioned);
  *  turns this into PAIRING. */
 void psmd_mode_fabric_removed(void);
 
+/** OTA activity for the Operation Mode LED (`TBD-43`): `active` while an
+ *  update is downloaded or applied, `failed` shows the failure pattern for
+ *  10 s and then the mode's pattern. `LED0`, the other half of the pattern, is
+ *  not present yet (`GAP-02`). */
+void psmd_mode_ota(bool active, bool failed);
+
 #ifdef __cplusplus
 }
 #endif

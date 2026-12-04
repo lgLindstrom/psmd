@@ -38,3 +38,8 @@ CONFIG_LWIP_HOOK_ND6_GET_GW_DEFAULT=y
 # Increase the LwIP IPv6 address count to MAX_FABRIC + 1: one unique local
 # address per fabric and one link-local address
 CONFIG_LWIP_IPV6_NUM_ADDRESSES=6
+
+# Matter OTA (TBD-41): the requestor on the root endpoint, and rollback when a
+# new image does not confirm its first boot.
+CONFIG_ENABLE_OTA_REQUESTOR=y
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y

@@ -72,11 +72,11 @@ Home Assistant and the `Matter Server` are outside PSMD and are responsible for
 
 ## 3. Operation Modes
 
-| `Operation Mode` | Description | `Operation Mode LED` | Manual |
-|---|---|---|---|
-| **`LOCAL`** | Default mode at the first `Power-up`. No connection to Home Assistant. `Short Press` toggles `Output State`. | Fast blink for 5 s at `Power-up`, then off. | [manual.md §6.1](manual.md) |
-| **`PAIRING`** | A commissioning window is open: after a `Long Press`, or when the last `Fabric` is removed. The device is available for Matter `Commissioning`. `Short Press` has no effect. | Slow blink. | [manual.md §6.1](manual.md) |
-| **`OPERATIONAL`** | The device belongs to a `Fabric` and can be controlled from Home Assistant. `Short Press` toggles `Output State`. | Fast blink for 5 s at `Power-up`, then solid. | [manual.md §6.1](manual.md) |
+| `Operation Mode` | Description | LED0 | `Operation Mode LED` (LED1) | Manual |
+|---|---|---|---|---|
+| **`LOCAL`** | Default mode at the first `Power-up`. No connection to Home Assistant. `Short Press` toggles `Output State`. | `Solid`, also during the 5 s `Power-up` blink. | Fast blink for 5 s at `Power-up`, then `Off`. | [manual.md §6.1](manual.md) |
+| **`PAIRING`** | A commissioning window is open: after a `Long Press`, or when the last `Fabric` is removed. The device is available for Matter `Commissioning`. `Short Press` has no effect. | `Off` | `Slow Blink`. | [manual.md §6.1](manual.md) |
+| **`OPERATIONAL`** | The device belongs to a `Fabric` and can be controlled from Home Assistant. `Short Press` toggles `Output State`. | `Off`, also during the 5 s `Power-up` blink. | Fast blink for 5 s at `Power-up`, then `Solid`. | [manual.md §6.1](manual.md) |
 
 ## 4. Transitions
 
@@ -119,31 +119,42 @@ GPIO's internal pull-up (`TBD-C20`).
 
 ## 6. LEDs
 
-| LED | Behavior | Manual |
+| LED | Role | Manual |
 |---|---|---|
-| **`Operation Mode LED`** (`LED1`) | Shows `Operation Mode`: fast blink for 5 s at `Power-up` (both `LOCAL` and `OPERATIONAL`), off in `LOCAL`, slow blink in `PAIRING`, solid in `OPERATIONAL`. | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) |
+| **`LED0`** | Together with `LED1`, shows `Operation Mode` and the current activity. | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) |
+| **`Operation Mode LED`** (`LED1`) | Together with `LED0`, shows `Operation Mode` and the current activity. | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) |
 | **`Output State LED`** (`LED2`) | Mirrors `Output State`: on when `ON`, off when `OFF`, independent of `Operation Mode`. It is on the `Output State` line, so it has no pin of its own. | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) |
 
-| Pattern | On / off | Frequency |
+| Situation | LED0 | LED1 |
 |---|---|---|
-| **`Fast Blink`** | 0.25 s / 0.25 s | 2 Hz, for 5 s at `Power-up`. |
-| **`Slow Blink`** | 1 s / 1 s | 0.5 Hz. |
-| **`Solid`** | On | – |
-| **`Off`** | Off | – |
+| `Power-up` (5 s) | The mode's pattern: `Solid` in `LOCAL`, `Off` in `OPERATIONAL` | `Fast Blink` |
+| `LOCAL` | `Solid` | `Off` |
+| `PAIRING` | `Off` | `Slow Blink` |
+| `OPERATIONAL` | `Off` | `Solid` |
+| Identify | `Fast Blink` | `Fast Blink`, in phase with LED0 |
+| OTA in progress (`TBD-41`) | `Slow Blink` | `Fast Blink` |
+| `MU` update in progress (`TBD-42`) | `Fast Blink` | `Slow Blink` |
+| Fault / update failed | `Fast Blink`, 180° out of phase with LED1 | `Fast Blink`, 180° out of phase with LED0, for 10 s, then the mode's pattern |
 
-Both LEDs are off when PSMD has no power; the fast blink at `Power-up` is the
-only indication that the device is powered.
+| Pattern | Definition |
+|---|---|
+| **`Fast Blink`** | 0.25 s on / 0.25 s off (2 Hz). |
+| **`Slow Blink`** | 1 s on / 1 s off (0.5 Hz). |
+| **`Solid`** | On. |
+| **`Off`** | Off. |
+| **`Inverted Fast Blink`** | `Fast Blink` on both LEDs with a 180° phase shift: one is on when the other is off. |
 
-Source: [manual.md §5.1](manual.md), [manual.md §6.1](manual.md), [manual.md §9](manual.md).
+Precedence: fault > OTA > `MU` update > Identify > `Power-up` > `Operation Mode`.
+`Output State LED` is independent of this table. All LEDs are off when PSMD has
+no power.
 
-The development board has both LEDs (`TBD-C20`). The `Output State LED` is on the
-`Output State` line and has no pin of its own, so it shows the state and follows
-the relay; `Output State` is also observed in Home Assistant and in the log
-(§14).
+Source: [manual.md §5.1](manual.md), [manual.md §6.1](manual.md), [manual.md §9](manual.md), [`TBD-43`](decisions/TBD-43-led0-and-led1-mode-patterns.md).
 
-Two additional LEDs that show device status are a new feature (`TBD-43`); their
-names, patterns and pins are not decided, and the two existing LEDs keep their
-behavior.
+The development board has `LED1` and `LED2` (`TBD-C20`). The pin for `LED0` and
+the production board's LED pin map are open (`GAP-02`). The `Output State LED`
+is on the `Output State` line and has no pin of its own, so it shows the state
+and follows the relay; `Output State` is also observed in Home Assistant and in
+the log (§14).
 
 ## 7. Power-up and persistence
 
@@ -223,10 +234,11 @@ specification in this document.
 | REQ-F-002 | `Long Press` shall change `Operation Mode` according to the specification. | K1 | `LOCAL`/`OPERATIONAL` → `PAIRING`; `PAIRING` → `LOCAL`. | §4–5 | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) | [ ] | Confirmed |
 | REQ-F-003 | `Output State` shall always be `OFF` at `Power-up`. | K1 | The output is `OFF` after every power-up. | §7 | [manual.md §4.2](manual.md) [manual.md §6.2](manual.md) | [ ] | Confirmed |
 | REQ-F-004 | `MU` shall measure continuously, independent of `Operation Mode`; `MC` shall read and report measured values only in `OPERATIONAL`. | K1 | Measured values continue to change in `LOCAL` and `PAIRING`, and no measured values are published there. | §8 | [manual.md §6.3](manual.md) | [ ] | Confirmed |
-| REQ-F-005 | `Operation Mode LED` and `Output State LED` shall follow the specified patterns. | K1 | Blink and light patterns match the specification. | §6 | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) | [ ] | Confirmed |
+| REQ-F-005 | `LED0`, `Operation Mode LED` and `Output State LED` shall follow the specified patterns. | K1 | The two LEDs for `Operation Mode` follow §6 for `Operation Mode`, `Power-up`, Identify, OTA, `MU` update and fault; `Output State LED` follows `Output State`. | §6 | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) | [ ] | Confirmed |
 | REQ-F-006 | `LOCAL` shall work without a cloud service or an internet connection, and without sending data outside the local network. | K1 | With the network disabled, `Short Press` still toggles `Output State`. | §2, §9 | [manual.md §2.1](manual.md) [manual.md §4.3](manual.md) | [ ] | Confirmed |
 | REQ-F-007 | Measured values shall be computed and reported also when no `Load` is connected. | K1 | Instantaneous values are reported as 0 with no load in `OPERATIONAL`; accumulated energy keeps its value. | §8 | [manual.md §6.3](manual.md) [manual.md §9](manual.md) | [ ] | Confirmed |
 | REQ-F-008 | Accumulated energy shall be owned by `MU` and continue independently of `Operation Mode`, `MC` power-up and `MU` power loss (`TBD-12`). | K1 | Energy grows while `MC` is in `LOCAL`/`PAIRING`, does not reset on an `MC` restart, and `MU` restores its last value after a power loss. | §8 | [manual.md §6.3](manual.md) | [ ] | Confirmed |
+| REQ-F-009 | PSMD shall accept and install a Matter OTA image from Home Assistant, and keep the previous firmware if the new image does not confirm its first boot (`TBD-41`). | K1 | Home Assistant offers an image with a higher version and the device reports the new version after the update; a power loss during download or before the first boot is confirmed leaves a working device. | specification.md §15 | [manual.md §7.1](manual.md) | [ ] | Confirmed |
 
 Non-functional requirements and concrete acceptance tests tied to each
 requirement are still missing; see the gap in [`questions.md`](questions.md).
@@ -377,11 +389,11 @@ channels, so it is configured on the controller and never in PSMD (`TBD-C24`).
   (`CONFIG_PSMD_BOARD_DEV`, default) is the ESP32-C6 with the button on GPIO3,
   active low; the `Operation Mode LED` on GPIO2, active high; and `Output State`
   on GPIO1, active high, standing in for the relay (`TBD-C20`). The `Output
-  State LED` is on the `Output State` line and has no pin of its own. The
-  production board variant (`CONFIG_PSMD_BOARD_PRODUCTION`) has no pin map yet
-  (`GAP-02`): selecting it stops the build with a message, so no pin is
-  invented. Each board's pins and active levels are in
-  `components/psmd_board/include/psmd_board.h`.
+  State LED` is on the `Output State` line and has no pin of its own. `LED0`
+  has no pin yet (`GAP-02`, `TBD-43`). The production board variant
+  (`CONFIG_PSMD_BOARD_PRODUCTION`) has no pin map yet (`GAP-02`): selecting it
+  stops the build with a message, so no pin is invented. Each board's pins and
+  active levels are in `components/psmd_board/include/psmd_board.h`.
 - The tests are a separate ESP-IDF project in [`../test/`](../test) (Unity),
   built and flashed the same way as the application. The manual test plans are
   in [`../test/manual/`](../test/manual/).
@@ -403,9 +415,39 @@ channels, so it is configured on the controller and never in PSMD (`TBD-C24`).
 
 ## 15. Security and updates
 
-Matter attestation, key management and secure storage are not investigated yet.
-OTA firmware update is a new feature (`TBD-41`): the partition table reserves two
-OTA slots, but no update path, trigger, security or rollback behavior is decided
-or implemented. Updating the `MU` by transferring an image from Home Assistant
-with Matter BDX is a separate new feature (`TBD-42`); neither the protocol on the
-Home Assistant side nor the transfer to the `MU` is specified.
+Matter attestation, key management and secure storage are not investigated yet;
+authentication of a production image is open (`TBD-44`).
+
+Firmware update is Matter OTA (`TBD-41`): the OTA Software Update Requestor
+cluster (`0x002A`) on the root endpoint, enabled with
+`CONFIG_ENABLE_OTA_REQUESTOR=y` in `sdkconfig.defaults`. PSMD implements only the
+requestor; the provider is the Matter controller. Home Assistant's Matter Server
+serves a Matter OTA image over BDX: with `enable_test_net_dcl` from
+`/config/updates`, for a certified product from the DCL. The update is started
+from Home Assistant; PSMD has no button or gesture for it. The image is
+`build/psmd.bin` wrapped by `ota_image_tool.py` with the vendor and product IDs,
+a higher numeric `SoftwareVersion` and a SHA-256 digest. ESP-Matter decodes the
+Matter header and writes the inactive `ota_0`/`ota_1` slot, and `esp_ota_end`
+validates the ESP-IDF app image (checksum and chip ID); the Matter digest is not
+verified on the device, only by the provider that serves the image.
+
+The image is confirmed with `esp_ota_mark_app_valid_cancel_rollback()` at the
+end of the boot sequence (board, Matter, mode, measurement and button started),
+with `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`. A crash or power loss before the
+confirmation rolls back to the previous slot; a power loss during download
+leaves the running app untouched, and the OTA data partition is written in two
+sectors. The image is applied with the default 5 s delay before restart
+(`CONFIG_OTA_AUTO_REBOOT_ON_APPLY`). `esp_matter_ota_requestor_set_config()` sets
+the requestor watchdog to 300 s, so a provider that disappears mid-transfer is
+declared failed instead of staying in progress for the 6 h default.
+
+The 4 MB partition table keeps its two 1.875 MB slots. With the requestor and
+rollback enabled the image is 1,870,992 B of 1,966,080 B, 95,088 B (4.8 %) free
+(measured 2026-12-04, `TBD-41`); a change that grows the image beyond that needs
+an 8 MB flash decision. The `Operation Mode LED` (`LED1`) fast-blinks while an
+update is downloaded or applied and for 10 s after a failure; `LED0`, the other
+half of the pattern, is not implemented yet (`GAP-02`).
+
+Updating the `MU` by transferring an image from Home Assistant with Matter BDX
+is a separate new feature (`TBD-42`); neither the protocol on the Home Assistant
+side nor the transfer to the `MU` is specified.
