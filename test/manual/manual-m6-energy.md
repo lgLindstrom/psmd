@@ -72,7 +72,7 @@ Home Assistant converts mWh to kWh on its energy entity; 250 mWh/5 s = 180 W.
 | **EV-02** | No load: energy does not grow | With the device paired and `Output State = OFF`, note the energy value, wait at least 15 s. | `psmd_measure:` `E=…` stays at the stored value; `P=0 mW`; the energy entity does not increase. | `REQ-F-007`, `REQ-F-008`, `TBD-C16` |
 | **EV-03** | Load: energy grows by 250 mWh per 5 s | Switch the entity on, note the value, wait at least 15 s. | `E=… mWh` increases by 250 each 5 s in the log; `CumulativeEnergyImported.Energy` likewise; Home Assistant energy increases (total kWh rises). Switch it off again: `P=0 mW`, energy stops growing. | `REQ-F-008`, `TBD-C11` |
 | **EV-04** | Counting in `LOCAL`/`PAIRING`, reporting only in `OPERATIONAL` | With the output on, note the energy value. Hold the button into `PAIRING` (`LC-06`) for at least 10 s, then let it time out (3 min, `MT-09`). While in `PAIRING`, switch nothing. | In `PAIRING`: no `psmd_measure:` lines, nothing new in Home Assistant, but energy keeps accumulating internally; after the window closes, `OPERATIONAL` resumes within 5 s and `CumulativeEnergyImported` shows the value including the `PAIRING` period. | `REQ-F-008`, `REQ-F-004`, `TBD-C1` |
-| **EV-05** | 5 s serial + reporting cadence | With a steady load (or `OFF`), read the monitor for 30 s and watch `last_reported`. | One `psmd_measure:` line every 5 s. **Seven instantaneous (`0x0090`)** in `OPERATIONAL` every 5 s **whether or not changed**; HA `last_reported` moves each report, `last_updated` stands still if value unchanged. **Energy `CumulativeEnergyImported` (`0x0091`)** is **not** guaranteed every 5 s when unchanged: it is reported **when it changes**; `Output State = OFF`/no-load/unchanged → nothing; `Output State = ON` (+250 mWh/5 s) → it updates. | `REQ-F-004` |
+| **EV-05** | 5 s serial + reporting cadence | With a steady load (or `OFF`), read the monitor for 30 s and watch `last_reported`. | One `psmd_measure:` line every 5 s. **Seven instantaneous (`0x0090`)** in `OPERATIONAL` every 5 s **whether or not changed**, visible as `IM:ReportData` in the log; HA `last_reported` does **not** move for an unchanged value in the current stack (`TBD-46`) and `last_updated` stands still, so the log is the evidence. **Energy `CumulativeEnergyImported` (`0x0091`)** is **not** guaranteed every 5 s when unchanged: it is reported **when it changes**; `Output State = OFF`/no-load/unchanged → nothing; `Output State = ON` (+250 mWh/5 s) → it updates. | `REQ-F-004` |
 | **EV-06** | Energy survives power loss (`TBD-12`) | With the output on, note the energy value; power-cycle the board; wait for reconnect (`MT-10`) and at least one 5 s cycle. | Log `Restored accumulated energy … mWh` from `psmd_mu`; `CumulativeEnergyImported` continues from the stored value, not 0; no drop in Home Assistant. `Output State = OFF` after `Power-up`, so energy does not grow until switched on; `MC` restart alone never resets it; instantaneous values are 0 until the output is on again. | `REQ-F-008`, `TBD-12`, `TBD-C22`, `PU-03` |
 | **EV-07** | No energy reset from Home Assistant (`TBD-38` deferred) | Inspect the energy entity in Home Assistant and the `Matter Server` node view. | No reset button/service for `CumulativeEnergyImported`, no writable attribute, no reset command; `CumulativeEnergyReset` absent. Nothing in M6 resets the accumulated energy (`TBD-38`). | |
 
@@ -82,10 +82,12 @@ Home Assistant converts mWh to kWh on its energy entity; 250 mWh/5 s = 180 W.
   integer, and `Energy` is in **mWh**; Home Assistant shows kWh. It is
   **cumulative**, not an instantaneous value (`specification.md` §8);
   instantaneous power is `ActivePower` on `0x0090`.
-- Home Assistant's `last_updated` follows the *state*, not the report;
-  `last_reported` moves on each report. The 5 s-every-time guarantee applies
-  to the **seven instantaneous** values, not `CumulativeEnergyImported`;
-  **energy with `Output State = OFF` produces no HA update.**
+- Home Assistant's `last_updated` follows the *state*, not the report, and
+  `last_reported` does not move for an unchanged value in the current stack
+  (`TBD-46`). The 5 s-every-time guarantee applies to the **seven
+  instantaneous** values, not `CumulativeEnergyImported`; use the log
+  (`psmd_measure:` and `IM:ReportData`) as the evidence. **Energy with
+  `Output State = OFF` produces no HA update.**
 - `Output State = OFF` at `Power-up`, so after `EV-06` energy does not grow
   until the output is switched on again, although it is not lost.
 - `Accuracy` is a **placeholder** until MU calibration (`TBD-28`, `GAP-02`);
