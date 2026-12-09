@@ -11,9 +11,10 @@ in English.
 | Users | [`manual.md`](manual.md) | User manual for PSMD (Swedish). |
 | Specification | [`specification.md`](specification.md) | Behavior, requirements, architecture, data model, Matter and Home Assistant. |
 | Questions | [`questions.md`](questions.md) | Open questions and known gaps. |
-| Decisions | [`decisions/`](decisions/README.md) | One record per decided question. |
+| Decisions | [`decisions/`](decisions/README.md) | One record per decision that needs its reasoning. |
 | Plan | [`project.md`](project.md) | What is done when: phases, order, dependencies, exit criteria. |
-| Tests | [`../test/manual/`](../test/manual/) | Manual test plans for the development board (M2 and M3) and the Unity test project in [`../test/`](../test/). |
+| Flow | [`flow.md`](flow.md) | How the documents, decisions and tests connect, end to end. Explains; owns no rule. |
+| Tests | [`../test/manual/`](../test/manual/) | Manual test plans for the development board, and the Unity and host test projects under [`../test/`](../test/) and `components/`. |
 | Hardware | [`hardware.md`](hardware.md) | Connectors, electrical safety, environment, technical data. |
 | Source code | [`../main/`](../main/), [`../components/`](../components/) | ESP32 firmware (ESP-IDF + ESP-Matter). Built via the `esp-idf` MCP. |
 | Firmware | [`../README.md`](../README.md) | Build, flash, debug, logging and the ESP-IDF project standard for the firmware. |
@@ -38,19 +39,22 @@ is needed.
 | Plan, phase, order, milestone, simulation, dev board, ESP32-C6, what comes next | [`project.md`](project.md) |
 | Test plan, test case, `PU-NN`, `LC-NN`, `MT-NN`, `TC-NN`, manual test on the board, M2, M3 | [`../test/manual/`](../test/manual/) |
 | Connector, electrical safety, environment, temperature, supply, dimension, weight | [`hardware.md`](hardware.md) |
-| Term, naming, `Operation Mode LED`, `Output State LED` | [`glossary.md`](glossary.md) |
+| Term, naming, `Operation Mode LED0`/`Operation Mode LED1`, `Output State LED` | [`glossary.md`](glossary.md) |
 | Getting started, usage, troubleshooting, technical data | [`manual.md`](manual.md) |
 | Attribute ID, cluster, device type, cluster revision | [`lookup/matter-1.6.1/INDEX.md`](lookup/matter-1.6.1/INDEX.md), then `grep` in `text/*.txt` |
 | ESP-IDF, ESP-Matter, GPIO, NVS, OTA, path in `$IDF_PATH` | [`lookup/esp-idf.md`](lookup/esp-idf.md) |
 | Firmware, source code, logging, `psmd_`, `TAG`, ESP-IDF layout, components, board variant, pin map, managed components, target | [`../README.md`](../README.md), [`specification.md`](specification.md) §14 |
-| Branch, commit, pull request | [Workflow](#workflow) |
+| How the work flows, where a fact belongs, where a decision goes, test layers | [`flow.md`](flow.md) |
+| Branch, commit, pull request, GitHub Flow | [Workflow](#workflow) |
 
 ## Working method
 
 - Branching and commit format are described in [Workflow](#workflow) below.
 - New facts go into the right document – not into `README.md`.
 - Open questions are handled in [`questions.md`](questions.md); a decided one
-  moves to [`decisions/`](decisions/README.md).
+  becomes a record in [`decisions/`](decisions/README.md) when it needs its
+  reasoning, otherwise a value in the document it governs. The threshold and the
+  supersede rule are in [`decisions/README.md`](decisions/README.md).
 - Known gaps are in [`questions.md`](questions.md); the order they are worked
   in is in [`project.md`](project.md).
 - Terms must follow [`glossary.md`](glossary.md).
@@ -62,6 +66,7 @@ is needed.
   [`questions.md`](questions.md).
 - What is done when, in which order and with which exit criteria is in
   [`project.md`](project.md).
+- How the documents and tests connect end to end is in [`flow.md`](flow.md).
 - Which document to read for which task is in `AGENTS.md` § Reading budget.
   That table is the single copy; do not duplicate it here.
 

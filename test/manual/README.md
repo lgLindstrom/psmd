@@ -9,9 +9,11 @@
 > **Read when needed:** before testing a build on the board, and when recording
 > the result of an increment.
 
-The tests here are manual unless a plan says otherwise. The requirements and
-their acceptance criteria are in [`../../docs/specification.md`](../../docs/specification.md)
-§10; the increments and their exit criteria are in
+The tests here are manual unless a plan says otherwise. A case is manual only
+when a host test or the Unity app cannot see the behavior; the layer rule is in
+[`../../docs/specification.md`](../../docs/specification.md) §10. The
+requirements and their acceptance criteria are in the same section; the
+increments and their exit criteria are in
 [`../../docs/project.md`](../../docs/project.md) §4.
 
 ## 1. Test plans
@@ -19,15 +21,16 @@ their acceptance criteria are in [`../../docs/specification.md`](../../docs/spec
 | Plan | Covers | Test cases | State |
 |---|---|---|---|
 | [`manual-power-up.md`](manual-power-up.md) | `Boot Mode`, the startup `Fast Blink`, `Output State = OFF` at `Power-up`, the `SerialNumber`, the onboarding code. | `PU-01`–`PU-05` | Run 2026-11-26, pass |
-| [`manual-local-control.md`](manual-local-control.md) | Button, `Press Threshold`, debounce, `Operation Mode` transitions, `Operation Mode LED`, `Output State` and its LED on GPIO1. | `LC-01`–`LC-10` | Run 2026-11-26; `LC-04`, `LC-07`, `LC-08` not run |
+| [`manual-local-control.md`](manual-local-control.md) | Button, `Press Threshold`, debounce, `Operation Mode` transitions, `Operation Mode LED1`, `Output State` and its LED on GPIO1. | `LC-01`–`LC-10` | Run 2026-11-26; `LC-04`, `LC-07`, `LC-08` not run |
 | [`manual-matter.md`](manual-matter.md) | `Commissioning`, the identity Home Assistant shows, control from Home Assistant, reconnect, decommissioning, the `Matter Server` node, `Pairing Timeout`, removing the device while another administrator exists. | `MT-01`–`MT-11` | Run 2026-11-26; `MT-06`, `MT-07` not run |
 | [`manual-m5-measurement.md`](manual-m5-measurement.md) | The Electrical Sensor, the seven instantaneous values in Home Assistant, the 5 s reporting and the values across `Operation Mode` and `Output State`. | `MV-01`–`MV-07` | Run 2026-11-28, pass |
 | [`manual-m6-energy.md`](manual-m6-energy.md) | Electrical Energy Measurement, `CumulativeEnergyImported`, the energy in Home Assistant, across `Operation Mode` and power loss (`TBD-12`), and that energy reset is deferred (`TBD-38`). | `EV-01`–`EV-07` | Not run |
-| [`manual-m8-ota.md`](manual-m8-ota.md) | Matter OTA (`TBD-41`): the requestor, the update offer from Home Assistant, install, power loss, rollback, failure and the `Operation Mode LED`. Version and vendor/product matching, and fabric access, are Matter's and are not retested (`OTA-04`/`OTA-05`/`OTA-10`); rollback is ESP-IDF's and is covered by `OTA-08` (`OTA-07`). | `OTA-01`–`OTA-03`, `OTA-06`, `OTA-08`, `OTA-09` | Run 2026-12-04; `OTA-03`, `OTA-06`, `OTA-08`, `OTA-09` pass |
+| [`manual-m8-ota.md`](manual-m8-ota.md) | Matter OTA (`TBD-41`): the requestor, the update offer from Home Assistant, install, power loss, rollback, failure and the `Operation Mode LED1`. Version and vendor/product matching, and fabric access, are Matter's and are not retested (`OTA-04`/`OTA-05`/`OTA-10`); rollback is ESP-IDF's and is covered by `OTA-08` (`OTA-07`). | `OTA-01`–`OTA-03`, `OTA-06`, `OTA-08`, `OTA-09` | Run 2026-12-04; `OTA-03`, `OTA-06`, `OTA-08`, `OTA-09` pass |
 | [`manual-m2-m3.md`](manual-m2-m3.md) | Historical: M2 and M3 as they were written and run. | `TC-01`–`TC-15` | Kept as the M2/M3 record; superseded by the three plans above |
 
-The two LEDs are covered: `Output State LED` is on the `Output State` line and
-follows it (`LC-09`). `manual-m5-measurement.md` covers the instantaneous
+The LEDs are covered: `Operation Mode LED1` shows `Operation Mode`, and
+`Output State LED` is on the `Output State` line and follows it (`LC-09`).
+`Operation Mode LED0` is not on the development board (`GAP-02`). `manual-m5-measurement.md` covers the instantaneous
 values; `manual-m6-energy.md` covers accumulated energy (M6).
 
 The Unity test app in [`../`](../) (`test/`, an ESP-IDF project of its own) is a
@@ -60,7 +63,7 @@ blink is checked by eye.
 | Build | This repository, `CONFIG_PSMD_BOARD_DEV`, ESP-IDF 6.1, ESP-Matter 1.6.1. |
 | Board | ESP32-C6 development board. |
 | Button | GPIO3, active low, internal pull-up. |
-| `Operation Mode LED` | GPIO2, active high. |
+| `Operation Mode LED1` | GPIO2, active high. |
 | `Output State` | GPIO1, active high, standing in for the relay; the `Output State LED` is on the same line. |
 | Output measurement | Multimeter or LED on GPIO1 and GND (optional but recommended). |
 | Home Assistant | Matter integration with its `Matter Server`, same 2.4 GHz network, BLE adapter in range. |
@@ -88,7 +91,7 @@ lines:
 | `chip[SVR]: Fabric already commissioned. Disabling BLE advertisement` | The device booted with at least one `Fabric`, so BLE advertising is off. |
 | `psmd_main: Fabric removed (<n> left)` | A `Fabric` was removed; `<n>` remain. Only 0 makes the device commissionable again. |
 | `psmd_main: Wi-Fi credentials erased` | The last `Fabric` was removed, so the network configuration is gone too. |
-| `psmd_main: Decommissioning` | A `Long Press` in `PAIRING` erased the Fabric. |
+| `psmd_main: Factory reset` | A `Long Press` in `PAIRING` erased the Fabric. |
 | `psmd_main: OTA: <state>` | The requestor changed state: `download in progress`, `download complete`, `apply in progress`, `apply complete`, `download failed`, `download aborted` or `apply failed`. |
 | `psmd_main: OTA image state: <state>` | The running slot's OTA state at boot: `PENDING_VERIFY` on the first boot of a new image, `VALID` after confirmation, `UNDEFINED` for a slot flashed with `esptool`. |
 | `psmd_main: OTA image confirmed` | The new image called `esp_ota_mark_app_valid_cancel_rollback()`. |
@@ -130,7 +133,7 @@ lines:
 | Case | Result | Note |
 |---|---|---|
 | `PU-01` | pass | `LOCAL`, fast blink 5 s, no QR or window, `Output State = OFF` |
-| `PU-02` | pass | Boot with two `Fabric`s: `OPERATIONAL`, fast blink then solid, no QR |
+| `PU-02` | pass | Boot with two `Fabric`s: `OPERATIONAL`, fast blink then on, no QR |
 | `PU-03` | pass | Entity `ON` before the power cycle, `OFF` after |
 | `PU-04` | pass | `SerialNumber` written once; not rewritten after the factory reset |
 | `PU-05` | pass | Fast blink about 5 s in both boots |
@@ -142,7 +145,7 @@ lines:
 | `LC-06` | pass | Long Press in `OPERATIONAL` gives `PAIRING` |
 | `LC-07` | not run | Held press not measured |
 | `LC-08` | not run | Debounce not measured |
-| `LC-09` | pass | Slow blink measured at 1 Hz; solid in `OPERATIONAL`; off in `LOCAL` |
+| `LC-09` | pass | Slow blink measured at 1 Hz; on in `OPERATIONAL`; off in `LOCAL` |
 | `LC-10` | pass | `Output State` kept `ON` in `PAIRING` |
 | `MT-01` | pass | Two `Fabric`s: Google Home (`0x6006`) and the HA `Matter Server` (`0xFFF1`); no `LOCAL` during commissioning |
 | `MT-02` | pass with note | Vendor still showed `PSMD` in Home Assistant; the source now sets `Consius AB`, which needs a re-interview |
@@ -152,7 +155,7 @@ lines:
 | `MT-06` | not run | Needs exactly one `Fabric`; the Android app leaves two. `MT-11` covers the same delete |
 | `MT-07` | not run | The second Home Assistant delete path was not run |
 | `MT-08` | pass | No PSMD node left in the `Matter Server` |
-| `MT-09` | pass | Window closed after 3 min; back to `OPERATIONAL`, LED solid, HA still works |
+| `MT-09` | pass | Window closed after 3 min; back to `OPERATIONAL`, LED on, HA still works |
 | `MT-10` | pass | Reachable from Home Assistant after a power cycle |
 | `MT-11` | pass with note | Google fabric removed, then Delete: `0` fabrics, Wi-Fi erased, window, `LOCAL`; the removal lines were not captured because the monitor was opened later |
 

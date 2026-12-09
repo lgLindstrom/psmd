@@ -55,8 +55,8 @@ Covers [`../../docs/specification.md`](../../docs/specification.md) §15 and
 - Apply, reboot, confirmation (`esp_ota_mark_app_valid_cancel_rollback()`),
   rollback when the new image does not confirm, and power loss during the
   download.
-- The `Operation Mode LED` (`LED1`): `Fast Blink` while downloading or applying,
-  and for 10 s after a failure. `LED0` is not on the development board
+- The `Operation Mode LED1`: `Fast Blink` while downloading or applying,
+  and for 10 s after a failure. `Operation Mode LED0` is not on the development board
   (`GAP-02`), so the inverted failure pattern is not visible.
 
 Not covered: Matter commissioning itself (see
@@ -89,7 +89,7 @@ after the test; do not commit the bumped values.
 
 ## 4. Expected OTA state
 
-| Stage | Serial (`psmd_main`) | `LED1` | Home Assistant |
+| Stage | Serial (`psmd_main`) | `Operation Mode LED1` | Home Assistant |
 |---|---|---|---|
 | Offer | – | mode's pattern | Update entity: `0.2.0` available |
 | Download | `OTA: download in progress` → `download complete` | `Fast Blink` | Updating, progress |
@@ -110,10 +110,10 @@ The other cases can run in any order.
 |---|---|---|---|---|
 | **OTA-01** | Baseline and requestor | Start from the erased board. Flash v1 and pair it (`MT-01`). Open the `Matter Server` node view (port 5580) and Home Assistant's device page. | HA shows version `0.1.0` and an update entity. Endpoint 0 lists `OtaSoftwareUpdateRequestor` (`0x002A`) with `UpdatePossible = true` and `UpdateState` idle. No update is offered. | `REQ-F-009`, `TBD-41` |
 | **OTA-02** | Update offered | Put `psmd-0.2.0.ota` in `/config/updates`; restart the Matter Server app so the file is imported (it is deleted from the directory after import). Force a check with `homeassistant.update_entity` on the PSMD update entity. | The update entity shows `0.2.0` as `latest_version` and offers install; the device is still on `0.1.0` and keeps running. | `REQ-F-009` |
-| **OTA-03** | Successful update | Press install on the update entity. Watch the serial log and `LED1`. Do not touch the board. | The log follows §4; `LED1` fast-blinks during download and apply. The device restarts, logs `PENDING_VERIFY` then `OTA image confirmed`, reconnects, and HA shows `0.2.0` with the update entity up to date. The `Fabric` survives; no re-pairing. | `REQ-F-009` |
-| **OTA-06** | Power loss during download | Start the v1→v2 update (or the current offer). When the log shows `OTA: download in progress` (or `LED1` starts fast-blinking), remove power. Restore power. | The board boots the version it had before the attempt (`OTA image state: UNDEFINED` or `VALID`), the `Fabric` and the measurement still work, and no partial image boots. The update can be offered and installed again. | `REQ-F-009`, `TBD-41` |
+| **OTA-03** | Successful update | Press install on the update entity. Watch the serial log and `Operation Mode LED1`. Do not touch the board. | The log follows §4; `Operation Mode LED1` fast-blinks during download and apply. The device restarts, logs `PENDING_VERIFY` then `OTA image confirmed`, reconnects, and HA shows `0.2.0` with the update entity up to date. The `Fabric` survives; no re-pairing. | `REQ-F-009` |
+| **OTA-06** | Power loss during download | Start the v1→v2 update (or the current offer). When the log shows `OTA: download in progress` (or `Operation Mode LED1` starts fast-blinking), remove power. Restore power. | The board boots the version it had before the attempt (`OTA image state: UNDEFINED` or `VALID`), the `Fabric` and the measurement still work, and no partial image boots. The update can be offered and installed again. | `REQ-F-009`, `TBD-41` |
 | **OTA-08** | A confirmed image survives a power cycle | After `OTA-03` (or another successful update), power-cycle the board. | The board boots the new version, logs `OTA image state: VALID`, does not roll back and does not need a new pairing. | `REQ-F-009` |
-| **OTA-09** | Failure indication | Start an update and stop the Matter Server app (or disconnect Home Assistant's network) during the download. Wait up to 5 min: the requestor's watchdog declares the stalled transfer failed. Restore the server after that. | The log shows `OTA: download failed` or `download aborted`. `LED1` fast-blinks for 10 s, then returns to the mode's pattern (`Solid` in `OPERATIONAL`). The device stays on the old version; a retry works. `LED0` is absent (`GAP-02`). | `REQ-F-009`, `TBD-41` |
+| **OTA-09** | Failure indication | Start an update and stop the Matter Server app (or disconnect Home Assistant's network) during the download. Wait up to 5 min: the requestor's watchdog declares the stalled transfer failed. Restore the server after that. | The log shows `OTA: download failed` or `download aborted`. `Operation Mode LED1` fast-blinks for 10 s, then returns to the mode's pattern (`On` in `OPERATIONAL`). The device stays on the old version; a retry works. `Operation Mode LED0` is absent (`GAP-02`). | `REQ-F-009`, `TBD-41` |
 
 `OTA-04`, `OTA-05` and `OTA-10` are not PSMD tests: the equal/lower-version and
 vendor/product matching, and the fabric/provider access, are Matter's, not PSMD
@@ -149,8 +149,8 @@ deterministic negative check would need a throwaway build that restarts before
   forced `homeassistant.update_entity` check.
 - The Matter Server deletes a successfully imported `.ota` from
   `/config/updates`. Keep a copy on the host for a retry.
-- The dev board has only `LED1` (`GAP-02`): OTA shows `Fast Blink` on it, and a
-  failure shows the same for 10 s. The full `TBD-43` pattern needs `LED0`.
+- The dev board has only `Operation Mode LED1` (`GAP-02`): OTA shows `Fast Blink` on it, and a
+  failure shows the same for 10 s. The full `TBD-43` pattern needs `Operation Mode LED0`.
 - `OTA image state: UNDEFINED` or `VALID` on a normally flashed slot is
   expected; only `PENDING_VERIFY` on the first boot after an update is the
   confirmation point.
@@ -158,7 +158,7 @@ deterministic negative check would need a throwaway build that restarts before
   first boot of the new image is rolled back by the bootloader. Both are ESP-IDF
   behavior; the confirmation call is covered by `OTA-08`.
 - A stalled download is not declared failed immediately: the requestor watchdog
-  is 300 s (`esp_matter_ota_requestor_set_config()`); until it fires, `LED1`
+  is 300 s (`esp_matter_ota_requestor_set_config()`); until it fires, `Operation Mode LED1`
   shows the OTA-active pattern. Without that call the default is 6 h.
 - Energy is not part of this plan, but the simulated `MU` keeps it in NVS
   (`TBD-12`); an OTA restart must not reset it.

@@ -21,7 +21,7 @@
 
 What the plan covers:
 
-- `Power-up` behavior, `Operation Mode`, the button and the `Operation Mode LED`
+- `Power-up` behavior, `Operation Mode`, the button and the `Operation Mode LED1`
   (M3).
 - Matter pairing into Home Assistant, reconnect after a restart and
   decommissioning (M2).
@@ -37,7 +37,7 @@ safety and the production board.
 | Build | This repository, `CONFIG_PSMD_BOARD_DEV`, ESP-IDF 6.1, ESP-Matter 1.6.1. |
 | Board | ESP32-C6 development board. |
 | Button | GPIO3, active low, internal pull-up. |
-| `Operation Mode LED` | GPIO1, active high. |
+| `Operation Mode LED1` | GPIO1, active high. |
 | `Output State` | GPIO2, active high, standing in for the relay. |
 | Output measurement | Multimeter or LED on GPIO2 and GND (optional but recommended). |
 | Home Assistant | Matter integration with its `Matter Server`, same 2.4 GHz network, BLE adapter in range. |
@@ -68,15 +68,15 @@ Run them in order; each one starts from the state the previous case left.
 
 | ID | Purpose | Steps | Expected result |
 |---|---|---|---|
-| **TC-01** | First `Power-up`, no `Fabric` | Power up a device with no `Fabric`. Watch the LED and the log for 10 s. | `Operation Mode = LOCAL at Power-up`; `Operation Mode LED` blinks fast (0.25 s on / 0.25 s off) for 5 s, then off; QR code and manual code in the log; `SerialNumber = PSMD-DEV-<MAC>`; `Output State = OFF` and GPIO2 low. |
+| **TC-01** | First `Power-up`, no `Fabric` | Power up a device with no `Fabric`. Watch the LED and the log for 10 s. | `Operation Mode = LOCAL at Power-up`; `Operation Mode LED1` blinks fast (0.25 s on / 0.25 s off) for 5 s, then off; QR code and manual code in the log; `SerialNumber = PSMD-DEV-<MAC>`; `Output State = OFF` and GPIO2 low. |
 | **TC-02** | `Short Press` in `LOCAL` | Press the button for less than 1 s; press again. | `psmd_button: Short Press`; `Output State = ON` then `OFF`; GPIO2 follows; the LED is unaffected. |
 | **TC-03** | `Long Press` to `PAIRING` | Hold the button. Release after the LED starts blinking slowly (about 3 s). Then press shortly once. | `Long Press` after about 3 s; `Operation Mode = PAIRING`; slow blink (0.5 s on / 0.5 s off); `Commissioning window opened` and the onboarding code; the following `Short Press` changes nothing (`Output State` keeps its value, no log line). |
 | **TC-04** | `Long Press` in `PAIRING` = decommissioning | Hold the button in `PAIRING`. | `Operation Mode = LOCAL`, `Commissioning window closed`, `Decommissioning`, then the device restarts (Fabric and Wi-Fi credentials erased) and runs TC-01 again: fast blink 5 s, off, QR in the log, `Output State = OFF`. |
-| **TC-05** | Pair from Home Assistant | In Home Assistant: Matter, add a device, enter the printed code. Watch the log and the LED. | `Commissioning complete`; `Operation Mode = OPERATIONAL`; the LED is solid within about 2 s; the device appears in Home Assistant. |
+| **TC-05** | Pair from Home Assistant | In Home Assistant: Matter, add a device, enter the printed code. Watch the log and the LED. | `Commissioning complete`; `Operation Mode = OPERATIONAL`; the LED is on within about 2 s; the device appears in Home Assistant. |
 | **TC-06** | Matter values in Home Assistant | Open the device's page in Home Assistant. | Vendor `PSMD`, product `PSMD`, hardware `1.0`, software `0.1.0`, serial number `PSMD-DEV-<12 hex>`, where the hex is the board's base MAC; the switch entity is `Off`. |
 | **TC-07** | Control from Home Assistant | Switch the entity on, wait 10 s, switch it off. | GPIO2 follows both changes; `Output State = ON` then `OFF` in the log; the entity keeps the new state. |
-| **TC-08** | `Short Press` in `OPERATIONAL` | Press the button shortly while the entity is on and while it is off. | `Output State` toggles locally; GPIO2 follows; Home Assistant shows the new state within about 2 s (subscription report); the LED stays solid. |
-| **TC-09** | Reconnect after a restart (M2) | Switch the entity on, then power-cycle the board. | No QR code (the device has a `Fabric`); `Operation Mode = OPERATIONAL at Power-up`; fast blink 5 s then solid; the device is reachable from Home Assistant within 60 s; `Output State = OFF` (see TC-10). |
+| **TC-08** | `Short Press` in `OPERATIONAL` | Press the button shortly while the entity is on and while it is off. | `Output State` toggles locally; GPIO2 follows; Home Assistant shows the new state within about 2 s (subscription report); the LED stays on. |
+| **TC-09** | Reconnect after a restart (M2) | Switch the entity on, then power-cycle the board. | No QR code (the device has a `Fabric`); `Operation Mode = OPERATIONAL at Power-up`; fast blink 5 s then on; the device is reachable from Home Assistant within 60 s; `Output State = OFF` (see TC-10). |
 | **TC-10** | `Power-loss Recovery` (REQ-F-003) | After TC-09: check GPIO2 and the entity. | GPIO2 is low and the entity shows `Off`, not the `On` it had before the power cycle. |
 | **TC-11** | Decommission from Home Assistant (M2) | In Home Assistant: Settings, Devices and Services, Matter, the device, three-dot menu, Delete. Watch the log, then pair again with TC-05. | `Fabric removed`, `Commissioning window opened`, onboarding code in the log; `Operation Mode = LOCAL`; `Output State = OFF`; pairing again works without a restart. |
 | **TC-12** | Decommission when Home Assistant cannot reach the device | Power the board off. Delete the device in Home Assistant (the other path, Settings, Devices and Services, Devices, Delete). Power the board on. Then hold the button into `PAIRING` and hold it again (TC-04), and pair again. | The device keeps its `Fabric` (no QR at boot, pairing fails), which is the case the local decommission exists for. After TC-04 the device is commissionable and pairing succeeds. Record which path left the `Fabric` behind. |

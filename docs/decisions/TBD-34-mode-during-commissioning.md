@@ -1,4 +1,4 @@
-# TBD-34 – What should `Operation Mode` and the `Operation Mode LED` show between the commissioning window closing (PASE rendezvous complete) and `CommissioningComplete` setting `OPERATIONAL`?
+# TBD-34 – What should `Operation Mode` and the `Operation Mode LED1` show between the commissioning window closing (PASE rendezvous complete) and `CommissioningComplete` setting `OPERATIONAL`?
 
 - **Status:** Decided
 - **Source:** K1
@@ -7,7 +7,7 @@
 
 ## Question
 
-What should `Operation Mode` and the `Operation Mode LED` show between the commissioning window closing (PASE rendezvous complete) and `CommissioningComplete` setting `OPERATIONAL`?
+What should `Operation Mode` and the `Operation Mode LED1` show between the commissioning window closing (PASE rendezvous complete) and `CommissioningComplete` setting `OPERATIONAL`?
 
 ## Decision
 

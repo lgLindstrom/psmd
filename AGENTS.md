@@ -20,7 +20,8 @@ agent needs on top of it:
   invent it in the specification.
 - `docs/project.md` owns what is done when: phases, order, dependencies and exit
   criteria. `docs/questions.md` owns the IDs of open questions and gaps;
-  `docs/decisions/` holds one record per decided question.
+  `docs/decisions/` holds one record per decision that needs its reasoning, and
+  [`docs/flow.md`](docs/flow.md) explains the flow end to end.
 - `docs/hardware.md` owns what the firmware specification does not: connectors,
   electrical safety, environment and technical data. Those questions stay there
   and in `docs/questions.md`; they are not written into the specification.
@@ -55,6 +56,7 @@ magnitude more than reading too few.
 | Plan, order, next phase | `docs/project.md` | `questions.md` for the ID of a work item | `manual.md`, Matter extracts |
 | Connector, electrical safety, environment, technical data | `docs/hardware.md` | `questions.md` for the IDs, `manual.md` §3, §8, §12 | `specification.md`, Matter extracts |
 | Index / structure | `docs/README.md` | – | everything else |
+| How the work flows, where a fact belongs, how tests are layered | `docs/flow.md` | – | everything else |
 | Terminology | only the matching `grep` hits in `glossary.md` | – | `glossary.md` in full |
 | Branch / commit | `docs/README.md` §Workflow | – | everything else |
 | Unfamiliar task | `docs/README.md` §Topic map, then the document it points to | – | Matter extracts, PDFs |
@@ -107,15 +109,55 @@ Rules:
   `docs/questions.md` with a source ID (not linked from the manual).
   `docs/glossary.md` stays the source of truth for term names and
   `docs/specification.md` stays derived from `docs/manual.md`.
-- When a question in `docs/questions.md` is decided, move it to
-  `docs/decisions/`, add it to that directory's index, and apply the decision in
-  the relevant document.
+## Working method
+
+Why and how, end to end: `docs/flow.md`. The rules it points to are normative.
+
+Changing behavior:
+
+1. `docs/manual.md` first. Unknown values stay as `[text]`; add or update the
+   `TBD` entry in `docs/questions.md` in the same change.
+2. Then `docs/specification.md` §3–10 (the `Manual` column), §10 (requirement
+   and acceptance criterion), and `docs/glossary.md` if a term changes.
+3. If the manual states something the specification cannot hold yet, add or
+   update a `GAP`. Do not invent.
+4. Add or update the test at the lowest layer that can see the behavior: pure
+   logic → a host test in `components/<module>/test/host/`; driver or pin →
+   Unity under `test/`; Matter, Home Assistant, BLE, power loss or timing by eye
+   → a case in `test/manual/`. Name the plan or host test in the requirement's
+   `Test` cell.
+5. Set the increment row in `docs/project.md` §4 to `implemented` until its
+   cases have run, then `verified` with the run date and pass/not-run.
+
+Deciding a question:
+
+- An own record only under the threshold in `docs/decisions/README.md`;
+  otherwise the value goes into the owning document with the ID as a reference.
+- An own record keeps the ID and carries Question, Decision, Why, Source and
+  Date; remove it from `docs/questions.md`, add the index row and apply the
+  decision to the affected documents in the same change.
+- A changed decision is a new ID with `Supersedes:` / `Superseded by:` on both.
+  Never edit or delete a decided record.
+
+When code or a test contradicts a decision:
+
+- The record does not silently win, and the code is not changed to match a stale
+  record. Add the contradiction to `docs/questions.md` with the record's ID, then
+  decide: clarification → edit the record; changed decision → new ID + supersede.
+
+Before you finish:
+
+- Update the increment row or the `GAP` row. Status is derived from
+  `docs/questions.md`, `docs/decisions/`, the increment rows and the
+  requirements table in `docs/specification.md` §10 – never a separate snapshot.
+- Run `python3 scripts/check_docs.py`.
 
 ## Verification
 
 - Firmware: build via the `esp-idf` MCP (`build_project`) before claiming
   completion; flash only when asked.
 - Documentation: `python3 scripts/check_docs.py` must pass. It checks relative
-  links, section references, decision IDs and the language rule; CI runs it on
-  every pull request.
+  links, section references, IDs, the decision index, supersession, the manual's
+  purity, the language rule and that every requirement names a test; CI runs it
+  on every pull request.
 - Keep diffs focused; this is prose, so avoid unrelated rewording.

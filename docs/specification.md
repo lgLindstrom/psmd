@@ -72,11 +72,15 @@ Home Assistant and the `Matter Server` are outside PSMD and are responsible for
 
 ## 3. Operation Modes
 
-| `Operation Mode` | Description | LED0 | `Operation Mode LED` (LED1) | Manual |
+| `Operation Mode` | Description | `Operation Mode LED0` | `Operation Mode LED1` | Manual |
 |---|---|---|---|---|
-| **`LOCAL`** | Default mode at the first `Power-up`. No connection to Home Assistant. `Short Press` toggles `Output State`. | `Solid`, also during the 5 s `Power-up` blink. | Fast blink for 5 s at `Power-up`, then `Off`. | [manual.md §6.1](manual.md) |
+| **`LOCAL`** | Default mode at the first `Power-up`. No connection to Home Assistant. `Short Press` toggles `Output State`. | `On`, also during the 5 s `Power-up` blink. | Fast blink for 5 s at `Power-up`, then `Off`. | [manual.md §6.1](manual.md) |
 | **`PAIRING`** | A commissioning window is open: after a `Long Press`, or when the last `Fabric` is removed. The device is available for Matter `Commissioning`. `Short Press` has no effect. | `Off` | `Slow Blink`. | [manual.md §6.1](manual.md) |
-| **`OPERATIONAL`** | The device belongs to a `Fabric` and can be controlled from Home Assistant. `Short Press` toggles `Output State`. | `Off`, also during the 5 s `Power-up` blink. | Fast blink for 5 s at `Power-up`, then `Solid`. | [manual.md §6.1](manual.md) |
+| **`OPERATIONAL`** | The device belongs to a `Fabric` and can be controlled from Home Assistant. `Short Press` toggles `Output State`. | `Off`, also during the 5 s `Power-up` blink. | Fast blink for 5 s at `Power-up`, then `On`. | [manual.md §6.1](manual.md) |
+| **`IDENTIFY`** | Transient mode while a Matter Identify request is active; both mode LEDs `Fast Blink` in phase. | `Fast Blink` | `Fast Blink`, in phase with `Operation Mode LED0` | [manual.md §6.7](manual.md) |
+| **`OTA`** | Transient mode while a Matter OTA image is downloaded or applied (`TBD-41`). | `Slow Blink` | `Fast Blink` | [manual.md §7.1](manual.md) |
+| **`OTA-MU`** | Transient mode while the `MU` is updated (`TBD-42`). | `Fast Blink` | `Slow Blink` | [manual.md §7.2](manual.md) |
+| **`FEL`** | Transient fault mode after a fault or failed update; `Inverted Fast Blink` for 10 s, then the previous mode. | `Inverted Fast Blink` | `Inverted Fast Blink` | [manual.md §6.1](manual.md) |
 
 ## 4. Transitions
 
@@ -86,10 +90,14 @@ Home Assistant and the `Matter Server` are outside PSMD and are responsible for
 | – | `Power-up`, previously connected | `OPERATIONAL` | Behavior when Home Assistant is unreachable is handled by ESP-Matter (`TBD-C13`). | [manual.md §6.1](manual.md) |
 | `LOCAL` | `Long Press` | `PAIRING` | | [manual.md §6.1](manual.md) |
 | `PAIRING` | Successful `Commissioning` | `OPERATIONAL` | The device is added to a `Fabric`. | [manual.md §6.1](manual.md) |
-| `PAIRING` | `Pairing Timeout` or failed connection | `OPERATIONAL` or `LOCAL` | `OPERATIONAL` when a `Fabric` remains, otherwise `LOCAL`. `Pairing Timeout` is 3 min; verification against ESP-Matter/Matter is open (`TBD-C13`). | [manual.md §4.4](manual.md) |
-| `PAIRING` | `Long Press` | `LOCAL` | `Decommissioning`: the window closes and the device factory-resets (`TBD-C21`). | [manual.md §6.1](manual.md) |
-| `OPERATIONAL` | The last `Fabric` is removed | `PAIRING` | The window opens again, the onboarding code is printed and the Wi-Fi credentials are erased (`TBD-C21`, `TBD-36`). | [manual.md §4.4](manual.md) |
+| `PAIRING` | `Pairing Timeout` or failed connection | `OPERATIONAL` or `LOCAL` | `OPERATIONAL` when a `Fabric` remains, otherwise `LOCAL`. `Pairing Timeout` is 3 min; verification against ESP-Matter/Matter is open (`TBD-C13`). | [manual.md §6.1](manual.md) |
+| `PAIRING` | `Long Press` | `LOCAL` | `Factory Reset`: the window closes, the `Fabric`s and the Wi-Fi credentials are erased, and the device restarts in `LOCAL` (`TBD-C21`). | [manual.md §6.1](manual.md) |
+| `OPERATIONAL` | The last `Fabric` is removed | `PAIRING` | Controller-side `Decommissioning`: the window opens again, the onboarding code is printed and the Wi-Fi credentials are erased (`TBD-C21`, `TBD-36`). | [manual.md §6.5](manual.md) |
 | `OPERATIONAL` | `Long Press` | `PAIRING` | | [manual.md §6.1](manual.md) |
+
+`IDENTIFY`, `OTA`, `OTA-MU` and `FEL` are transient `Operation Mode`s. The device
+returns to the mode it had before when the activity ends; `FEL` lasts 10 s. They
+do not change `Fabric` or `Output State`.
 
 `Short Press` never changes `Operation Mode`; it only toggles `Output State` in
 `LOCAL` and `OPERATIONAL`.
@@ -121,36 +129,39 @@ GPIO's internal pull-up (`TBD-C20`).
 
 | LED | Role | Manual |
 |---|---|---|
-| **`LED0`** | Together with `LED1`, shows `Operation Mode` and the current activity. | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) |
-| **`Operation Mode LED`** (`LED1`) | Together with `LED0`, shows `Operation Mode` and the current activity. | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) |
+| **`Operation Mode LED0`** | Together with `Operation Mode LED1`, shows `Operation Mode` and the current activity. | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) |
+| **`Operation Mode LED1`** | Together with `Operation Mode LED0`, shows `Operation Mode` and the current activity. | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) |
 | **`Output State LED`** (`LED2`) | Mirrors `Output State`: on when `ON`, off when `OFF`, independent of `Operation Mode`. It is on the `Output State` line, so it has no pin of its own. | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) |
 
-| Situation | LED0 | LED1 |
+At `Power-up`, `Operation Mode LED1` fast-blinks for 5 s while
+`Operation Mode LED0` shows the mode's pattern: `On` in `LOCAL`, `Off` in
+`OPERATIONAL`.
+
+| `Operation Mode` | `Operation Mode LED0` | `Operation Mode LED1` |
 |---|---|---|
-| `Power-up` (5 s) | The mode's pattern: `Solid` in `LOCAL`, `Off` in `OPERATIONAL` | `Fast Blink` |
-| `LOCAL` | `Solid` | `Off` |
+| `LOCAL` | `On` | `Off` |
 | `PAIRING` | `Off` | `Slow Blink` |
-| `OPERATIONAL` | `Off` | `Solid` |
-| Identify | `Fast Blink` | `Fast Blink`, in phase with LED0 |
-| OTA in progress (`TBD-41`) | `Slow Blink` | `Fast Blink` |
-| `MU` update in progress (`TBD-42`) | `Fast Blink` | `Slow Blink` |
-| Fault / update failed | `Fast Blink`, 180° out of phase with LED1 | `Fast Blink`, 180° out of phase with LED0, for 10 s, then the mode's pattern |
+| `OPERATIONAL` | `Off` | `On` |
+| `IDENTIFY` | `Fast Blink` | `Fast Blink`, in phase with `Operation Mode LED0` |
+| `OTA` (`TBD-41`) | `Slow Blink` | `Fast Blink` |
+| `OTA-MU` (`TBD-42`) | `Fast Blink` | `Slow Blink` |
+| `FEL` | `Inverted Fast Blink` | `Inverted Fast Blink`, for 10 s, then the previous mode's pattern |
 
 | Pattern | Definition |
 |---|---|
 | **`Fast Blink`** | 0.25 s on / 0.25 s off (2 Hz). |
 | **`Slow Blink`** | 1 s on / 1 s off (0.5 Hz). |
-| **`Solid`** | On. |
-| **`Off`** | Off. |
+| **`On`** | On without blinking. |
+| **`Off`** | Not lit. |
 | **`Inverted Fast Blink`** | `Fast Blink` on both LEDs with a 180° phase shift: one is on when the other is off. |
 
-Precedence: fault > OTA > `MU` update > Identify > `Power-up` > `Operation Mode`.
-`Output State LED` is independent of this table. All LEDs are off when PSMD has
-no power.
+Precedence: `FEL` > `OTA` > `OTA-MU` > `IDENTIFY` > `Power-up` > the previous
+`Operation Mode`. `Output State LED` is independent of this table. All LEDs are
+off when PSMD has no power.
 
 Source: [manual.md §5.1](manual.md), [manual.md §6.1](manual.md), [manual.md §9](manual.md), [`TBD-43`](decisions/TBD-43-led0-and-led1-mode-patterns.md).
 
-The development board has `LED1` and `LED2` (`TBD-C20`). The pin for `LED0` and
+The development board has `Operation Mode LED1` and `LED2` (`TBD-C20`). The pin for `Operation Mode LED0` and
 the production board's LED pin map are open (`GAP-02`). The `Output State LED`
 is on the `Output State` line and has no pin of its own, so it shows the state
 and follows the relay; `Output State` is also observed in Home Assistant and in
@@ -167,7 +178,9 @@ the log (§14).
   controller-side removal is not a factory reset; everything else is kept.
 - Which state is otherwise stored and restored is not decided; accumulated
   energy is owned by `MU` (`TBD-C22`).
-- `Factory Reset` is handled by ESP-Matter (`TBD-C13`).
+- `Factory Reset` is the device-side `Long Press` in `PAIRING` (`TBD-C21`):
+  `Fabric`s, Wi-Fi credentials and settings are erased and the device restarts
+  in `LOCAL`; the firmware version is unchanged (`TBD-45`).
 
 Source: [manual.md §4.2](manual.md), [manual.md §6.1](manual.md), [manual.md §6.2](manual.md).
 
@@ -230,25 +243,34 @@ specification in this document.
 
 | ID | Requirement | Source | Acceptance criterion | Spec | Manual | Test | Status |
 |---|---|---|---|---|---|---|---|
-| REQ-F-001 | `Short Press` shall toggle `Output State` in `LOCAL` and `OPERATIONAL`. | K1 | The output toggles on a press ≤ 3 s. | §5 | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) | [ ] | Confirmed |
-| REQ-F-002 | `Long Press` shall change `Operation Mode` according to the specification. | K1 | `LOCAL`/`OPERATIONAL` → `PAIRING`; `PAIRING` → `LOCAL`. | §4–5 | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) | [ ] | Confirmed |
-| REQ-F-003 | `Output State` shall always be `OFF` at `Power-up`. | K1 | The output is `OFF` after every power-up. | §7 | [manual.md §4.2](manual.md) [manual.md §6.2](manual.md) | [ ] | Confirmed |
-| REQ-F-004 | `MU` shall measure continuously, independent of `Operation Mode`; `MC` shall read and report measured values only in `OPERATIONAL`. | K1 | Measured values continue to change in `LOCAL` and `PAIRING`, and no measured values are published there. | §8 | [manual.md §6.3](manual.md) | [ ] | Confirmed |
-| REQ-F-005 | `LED0`, `Operation Mode LED` and `Output State LED` shall follow the specified patterns. | K1 | The two LEDs for `Operation Mode` follow §6 for `Operation Mode`, `Power-up`, Identify, OTA, `MU` update and fault; `Output State LED` follows `Output State`. | §6 | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) | [ ] | Confirmed |
-| REQ-F-006 | `LOCAL` shall work without a cloud service or an internet connection, and without sending data outside the local network. | K1 | With the network disabled, `Short Press` still toggles `Output State`. | §2, §9 | [manual.md §2.1](manual.md) [manual.md §4.3](manual.md) | [ ] | Confirmed |
-| REQ-F-007 | Measured values shall be computed and reported also when no `Load` is connected. | K1 | Instantaneous values are reported as 0 with no load in `OPERATIONAL`; accumulated energy keeps its value. | §8 | [manual.md §6.3](manual.md) [manual.md §9](manual.md) | [ ] | Confirmed |
-| REQ-F-008 | Accumulated energy shall be owned by `MU` and continue independently of `Operation Mode`, `MC` power-up and `MU` power loss (`TBD-12`). | K1 | Energy grows while `MC` is in `LOCAL`/`PAIRING`, does not reset on an `MC` restart, and `MU` restores its last value after a power loss. | §8 | [manual.md §6.3](manual.md) | [ ] | Confirmed |
-| REQ-F-009 | PSMD shall accept and install a Matter OTA image from Home Assistant, and keep the previous firmware if the new image does not confirm its first boot (`TBD-41`). | K1 | Home Assistant offers an image with a higher version and the device reports the new version after the update; a power loss during download or before the first boot is confirmed leaves a working device. | specification.md §15 | [manual.md §7.1](manual.md) | [ ] | Confirmed |
+| REQ-F-001 | `Short Press` shall toggle `Output State` in `LOCAL` and `OPERATIONAL`. | K1 | The output toggles on a press ≤ 3 s. | specification.md §5 | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) | [manual-local-control.md](../test/manual/manual-local-control.md) | Confirmed |
+| REQ-F-002 | `Long Press` shall change `Operation Mode` according to the specification. | K1 | `LOCAL`/`OPERATIONAL` → `PAIRING`; `PAIRING` → `LOCAL`. | specification.md §4–5 | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) | [manual-local-control.md](../test/manual/manual-local-control.md) | Confirmed |
+| REQ-F-003 | `Output State` shall always be `OFF` at `Power-up`. | K1 | The output is `OFF` after every power-up. | specification.md §7 | [manual.md §4.2](manual.md) [manual.md §6.2](manual.md) | [manual-power-up.md](../test/manual/manual-power-up.md) | Confirmed |
+| REQ-F-004 | `MU` shall measure continuously, independent of `Operation Mode`; `MC` shall read and report measured values only in `OPERATIONAL`. | K1 | Measured values continue to change in `LOCAL` and `PAIRING`, and no measured values are published there. | specification.md §8 | [manual.md §6.3](manual.md) | [manual-m5-measurement.md](../test/manual/manual-m5-measurement.md) | Confirmed |
+| REQ-F-005 | `Operation Mode LED0`, `Operation Mode LED1` and `Output State LED` shall follow the specified patterns. | K1 | The two LEDs for `Operation Mode` follow specification.md §6 for `LOCAL`, `PAIRING`, `OPERATIONAL`, `IDENTIFY`, `OTA`, `OTA-MU`, `FEL` and `Power-up`; `Output State LED` follows `Output State`. | specification.md §6 | [manual.md §5.1](manual.md) [manual.md §6.1](manual.md) | [manual-local-control.md](../test/manual/manual-local-control.md) | Confirmed |
+| REQ-F-006 | `LOCAL` shall work without a cloud service or an internet connection, and without sending data outside the local network. | K1 | With the network disabled, `Short Press` still toggles `Output State`. | specification.md §2, §9 | [manual.md §2.1](manual.md) [manual.md §4.3](manual.md) | [manual-local-control.md](../test/manual/manual-local-control.md) | Confirmed |
+| REQ-F-007 | Measured values shall be computed and reported also when no `Load` is connected. | K1 | Instantaneous values are reported as 0 with no load in `OPERATIONAL`; accumulated energy keeps its value. | specification.md §8 | [manual.md §6.3](manual.md) [manual.md §9](manual.md) | [manual-m5-measurement.md](../test/manual/manual-m5-measurement.md) | Confirmed |
+| REQ-F-008 | Accumulated energy shall be owned by `MU` and continue independently of `Operation Mode`, `MC` power-up and `MU` power loss (`TBD-12`). | K1 | Energy grows while `MC` is in `LOCAL`/`PAIRING`, does not reset on an `MC` restart, and `MU` restores its last value after a power loss. | specification.md §8 | [manual.md §6.3](manual.md) | [manual-m6-energy.md](../test/manual/manual-m6-energy.md) | Confirmed |
+| REQ-F-009 | PSMD shall accept and install a Matter OTA image from Home Assistant, and keep the previous firmware if the new image does not confirm its first boot (`TBD-41`). | K1 | Home Assistant offers an image with a higher version and the device reports the new version after the update; a power loss during download or before the first boot is confirmed leaves a working device. | specification.md §15 | [manual.md §7.1](manual.md) | [manual-m8-ota.md](../test/manual/manual-m8-ota.md) | Confirmed |
 
-Non-functional requirements and concrete acceptance tests tied to each
-requirement are still missing; see the gap in [`questions.md`](questions.md).
+Non-functional requirements, and concrete acceptance tests for them, are still
+missing; see the gap in [`questions.md`](questions.md).
 
 ### Test strategy
 
-- [ ] Unit tests of software modules.
-- [ ] Integration and HIL tests of the button, LEDs, relay and measurement.
-- [ ] Matter `Commissioning` against Home Assistant.
-- [ ] Acceptance tests against the requirements above.
+Tests are chosen by the lowest layer that can see the behavior:
+
+| Layer | Covers | Runs |
+|---|---|---|
+| Host test | Pure logic without ESP-IDF; `components/<module>/test/host/run.sh`. | Per commit, in CI. |
+| Unity on target | Drivers, pins and API calls; `test/`. | Before the manual plans. |
+| Manual plan | Matter, Home Assistant, BLE, power loss, timing by eye; `test/manual/`. | Per increment. |
+
+A requirement's `Test` cell names the plan that verifies it; a plan's `REQ`
+column names the requirements each case verifies. A case is manual only when a
+host test or the Unity app cannot see the behavior. `manual-m2-m3.md` is a
+historical record, not current coverage. How a pass is recorded is in
+[project.md](project.md) §4.
 
 ## 11. Data model
 
@@ -292,7 +314,7 @@ Energy accumulates across `MC` power-up and `MU` power loss because `MU` owns it
   flag. The device prints it and the manual pairing code at every `Power-up`
   whenever a commissioning window opens: with `Long Press` into `PAIRING`, and
   after the last `Fabric` is removed (`TBD-C21`); the window lasts 3 min and the
-  `Operation Mode LED` slow-blinks while it is open (`TBD-33`). The window
+  `Operation Mode LED1` slow-blinks while it is open (`TBD-33`). The window
   ESP-Matter opens at `Power-up` is closed again, so no code is printed and the
   device does not advertise for pairing then. Every unit currently carries chip's test values, so all units share one
   code (`TBD-24`).
@@ -387,9 +409,9 @@ channels, so it is configured on the controller and never in PSMD (`TBD-C24`).
 - The board is chosen at build time with `CONFIG_PSMD_BOARD` (the Kconfig lives
   in `components/psmd_board/`). The development board variant
   (`CONFIG_PSMD_BOARD_DEV`, default) is the ESP32-C6 with the button on GPIO3,
-  active low; the `Operation Mode LED` on GPIO2, active high; and `Output State`
+  active low; the `Operation Mode LED1` on GPIO2, active high; and `Output State`
   on GPIO1, active high, standing in for the relay (`TBD-C20`). The `Output
-  State LED` is on the `Output State` line and has no pin of its own. `LED0`
+  State LED` is on the `Output State` line and has no pin of its own. `Operation Mode LED0`
   has no pin yet (`GAP-02`, `TBD-43`). The production board variant
   (`CONFIG_PSMD_BOARD_PRODUCTION`) has no pin map yet (`GAP-02`): selecting it
   stops the build with a message, so no pin is invented. Each board's pins and
@@ -444,8 +466,8 @@ declared failed instead of staying in progress for the 6 h default.
 The 4 MB partition table keeps its two 1.875 MB slots. With the requestor and
 rollback enabled the image is 1,870,992 B of 1,966,080 B, 95,088 B (4.8 %) free
 (measured 2026-12-04, `TBD-41`); a change that grows the image beyond that needs
-an 8 MB flash decision. The `Operation Mode LED` (`LED1`) fast-blinks while an
-update is downloaded or applied and for 10 s after a failure; `LED0`, the other
+an 8 MB flash decision. The `Operation Mode LED1` fast-blinks while an
+update is downloaded or applied and for 10 s after a failure; `Operation Mode LED0`, the other
 half of the pattern, is not implemented yet (`GAP-02`).
 
 Updating the `MU` by transferring an image from Home Assistant with Matter BDX

@@ -26,7 +26,7 @@ are not used.
 | Verification | The requestor decodes the Matter image header (magic, payload size) and writes the payload to the inactive slot; `esp_ota_end` validates the ESP-IDF app image (checksum and chip ID). The Matter SHA-256 digest is carried in the header but not verified on the device; the provider verifies the image it serves. Authenticity rests on the provider being an authorized node on the fabric; the image is not signed (`TBD-44`). |
 | Rollback | `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`; the app calls `esp_ota_mark_app_valid_cancel_rollback()` at the end of the boot sequence (board, Matter, mode, measurement and button started). ESP-Matter does not do it. |
 | Power loss | The download writes the inactive `ota_0`/`ota_1` slot while the running app continues; `otadata` is written in two sectors. A reset before the confirmation rolls back to the previous slot. |
-| LEDs | The requestor's update state drives the decided pattern (`TBD-43`): OTA in progress = `LED0` `Slow Blink`, `LED1` `Fast Blink`; failed = `Inverted Fast Blink` for 10 s. `LED0` does not exist yet (`GAP-02`), so the implementation shows the `LED1` half: `Fast Blink` while downloading or applying, and for 10 s after a failure. |
+| LEDs | The requestor's update state drives the decided pattern (`TBD-43`): OTA in progress = `Operation Mode LED0` `Slow Blink`, `Operation Mode LED1` `Fast Blink`; failed = `Inverted Fast Blink` for 10 s. `Operation Mode LED0` does not exist yet (`GAP-02`), so the implementation shows the `Operation Mode LED1` half: `Fast Blink` while downloading or applying, and for 10 s after a failure. |
 | Scope | A product feature, not only the development board. |
 
 The image is applied with ESP-Matter's default `CONFIG_OTA_AUTO_REBOOT_ON_APPLY=y`
@@ -85,8 +85,8 @@ on M7, and can be built on the development board.
    two version values read from the same build's `sdkconfig` (never retyped),
    and writes `psmd-<version>.ota`.
 6. **LED and log.** Map the requestor's update state (`kOtaStateChanged`) to the
-   `TBD-43` pattern and one log line per state. `LED1` is driven now; the `LED0`
-   half and the inverted failure pattern become complete when `LED0` arrives
+   `TBD-43` pattern and one log line per state. `Operation Mode LED1` is driven now; the `Operation Mode LED0`
+   half and the inverted failure pattern become complete when `Operation Mode LED0` arrives
    with `GAP-02`.
 7. **Acceptance.** Test with the Home Assistant Matter Server
    (`enable_test_net_dcl`): the update appears and applies, the new version is

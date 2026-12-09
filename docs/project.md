@@ -16,6 +16,9 @@ starts and what it must produce before the next one starts.
 
 ## 1. How work flows
 
+The flow end to end, with the reasons, is in [`flow.md`](flow.md); this section
+is the normative order.
+
 [`manual.md`](manual.md) owns the behavior; the specification and the glossary
 are derived from it. A function that is added or removed starts in the manual,
 and the same change updates the documents it reaches:
@@ -35,27 +38,18 @@ The manual is not finished: functions can still be added and removed. Until it
 is, the specification is derived from what the manual states today, and every
 change to the manual is a change to the specification.
 
-## 2. State (2026-11-22)
+## 2. Status
 
-| Document | State |
-|---|---|
-| [`manual.md`](manual.md) | Draft. Button, LEDs, `Operation Mode` and `Power-up` are settled. About 40 placeholders, in §1, §2.2–2.3, §3, §4.1, §4.4, §6.3, §7, §8, §9 (last row), §10 and §12. |
-| [`specification.md`](specification.md) | Behavior derived from the manual, with a `Manual` column in §3–10. Architecture, data model and Matter device types in place. |
-| [`glossary.md`](glossary.md) | Terms in the manual and internal terms are separated; terms follow the manual as it grows. |
-| [`questions.md`](questions.md) | Open questions and gaps with IDs and sources. |
-| [`decisions/`](decisions/README.md) | One record per decided question, with its ID and source. |
-| [`hardware.md`](hardware.md) | Stub. Scope is set; the values are open. |
-| [`main/`](../main/), [`components/`](../components/) | M0 and M1 done: the ESP-IDF project is the repository root and builds, flashes and boots on the ESP32-C6 dev board with `esp_matter` 1.6.1; one On/Off Plug-in Unit endpoint switches the `Output` GPIO and the commissioning window opens. The device prints its onboarding code when `PAIRING` opens, and pairing into the Matter Server on the test network works (tested 2026-11-26). M2 is done: reconnect after a reboot and decommissioning, both locally and from Home Assistant, are verified. M3 is verified on the board (2026-11-26) with the notes in its increment row. |
-
-What remains in each document is its open questions and gaps, defined in
-[`questions.md`](questions.md); the firmware increments are in the table below.
+Status is derived, not stored: open items are in [`questions.md`](questions.md),
+decided ones in [`decisions/`](decisions/README.md), and each increment carries
+its own state and date in the increment table below.
 
 ## 3. Phases
 
 | # | Phase | Goal | Exit criteria | Depends on |
 |---|---|---|---|---|
 | 1 | Steering | The manual owns the behavior and the other documents derive from it. | No document contradicts the order in §1; `scripts/check_docs.py` passes. | – (done 2026-11-16) |
-| 2 | Manual v1 | The manual covers the first version of the product. | No placeholder that waits for an answer from the product owner remains in chapters 1–8 and 12. `GAP-05` closed: the UI section is removed or clarified. | Answers from K1 and K4 |
+| 2 | Manual v1 | The manual covers the first version of the product. | `GAP-05` closed: the UI section is removed or clarified. | Answers from K1 and K4 |
 | 3 | Specification detail | The specification is implementable. | `GAP-01` and `GAP-03` closed: endpoints, clusters, attributes, units, reporting, and the data model per field. `GAP-06` filled in. | 1, and the manual sections involved |
 | 4 | Hardware interface | The interface between hardware and software is fixed. | `GAP-02` closed: the MU I2C interface (`TBD-28`), pin map for the button, the LEDs and the `Output`, active level, debounce and calibration. `GAP-07` closed: connectors, ratings, environment and technical data. | MU interface specification, hardware from K4 |
 | 5 | Verification | Every requirement has an acceptance test. | `GAP-04` closed: non-functional requirements and one concrete test per requirement. | 3 |
@@ -74,12 +68,17 @@ This is the order inside phase 6, except `M8`: it depends on M6, not on M7, and
 may be taken before M7. Every increment ends with something observable on the
 dev board or in Home Assistant, and leaves the documents it touches updated.
 
+`planned`: not started. `implemented`: the code is in place but not all tests in
+its exit criteria have run. `verified`: every requirement it covers has a passing
+case with a run date. A host test alone does not make an increment `verified`
+when the behavior needs Home Assistant.
+
 | # | Increment | What | Exit criteria |
 |---|---|---|---|
 | **M0** (done 2026-11-19) | Environment | ESP-IDF 6.1 with target `esp32c6`; ESP-Matter 1.6.1 as the component `espressif/esp_matter` from the ESP Component Registry; `TBD-21` settled. | The `psmd` project builds via the `esp-idf` MCP. |
 | **M1** (done 2026-11-19) | Matter on/off | ESP-IDF project at the repository root: one endpoint, On/Off Plug-in Unit (`0x010A`), `OnOff`, `Output State` on a GPIO. No PSMD logic yet. | Builds and flashes; the device boots and opens the commissioning window. |
 | **M2** (done 2026-11-26) | Pairing with Home Assistant | `Commissioning` over BLE into the Matter Server on the test network (`TBD-29`). | Home Assistant switches `Output State`; the device reconnects after a reboot; decommissioning works. |
-| **M3** (verified 2026-11-26) | Development board and local control | Board variants (`CONFIG_PSMD_BOARD`): the development board (`CONFIG_PSMD_BOARD_DEV`) has the button on GPIO3 (active low), the `Operation Mode LED` on GPIO2 (active high), and `Output State` on GPIO1 (active high) with the `Output State LED` on the same line; the production board is a placeholder whose pin map is open. Matter's device identity and mandatory attribute values (`TBD-30`), `Operation Mode`, transitions, button, LEDs and `Power-up`. No measurement in this increment (`M4`–`M6`). | Home Assistant shows PSMD's vendor, product and version attributes, and `Output State` follows the button and Home Assistant; the LED patterns and the 3 s `Press Threshold` in `manual.md` §6.1 are reproducible on the dev board; `Output State = OFF` at `Power-up`. Decommissioning works as in [`../test/manual/manual-matter.md`](../test/manual/manual-matter.md), and the boot, button and LED behavior as in [`../test/manual/manual-power-up.md`](../test/manual/manual-power-up.md) and [`../test/manual/manual-local-control.md`](../test/manual/manual-local-control.md). Run 2026-11-26: 21 pass, 5 not run (`LC-04`, `LC-07`, `LC-08`, `MT-06`, `MT-07`); the vendor name needs a re-interview (`TBD-30`) and Identify has no visible reaction yet (`TBD-37`). See [`../test/manual/README.md`](../test/manual/README.md). |
+| **M3** (verified 2026-11-26) | Development board and local control | Board variants (`CONFIG_PSMD_BOARD`): the development board (`CONFIG_PSMD_BOARD_DEV`) has the button on GPIO3 (active low), the `Operation Mode LED1` on GPIO2 (active high), and `Output State` on GPIO1 (active high) with the `Output State LED` on the same line; the production board is a placeholder whose pin map is open. Matter's device identity and mandatory attribute values (`TBD-30`), `Operation Mode`, transitions, button, LEDs and `Power-up`. No measurement in this increment (`M4`–`M6`). | Home Assistant shows PSMD's vendor, product and version attributes, and `Output State` follows the button and Home Assistant; the `Operation Mode LED1` patterns and the 3 s `Press Threshold` in `manual.md` §6.1 are reproducible on the dev board (the dev board has no `Operation Mode LED0`, `GAP-02`); `Output State = OFF` at `Power-up`. Decommissioning works as in [`../test/manual/manual-matter.md`](../test/manual/manual-matter.md), and the boot, button and LED behavior as in [`../test/manual/manual-power-up.md`](../test/manual/manual-power-up.md) and [`../test/manual/manual-local-control.md`](../test/manual/manual-local-control.md). Run 2026-11-26: 21 pass, 5 not run (`LC-04`, `LC-07`, `LC-08`, `MT-06`, `MT-07`); the vendor name needs a re-interview (`TBD-30`) and Identify has no visible reaction yet (`TBD-37`). See [`../test/manual/README.md`](../test/manual/README.md). |
 | **M4** (implemented, verified 2026-11-27) | Simulated `MU` | One interface for the `MU` (`psmd_mu_init`, `psmd_mu_read`) and a simulated backend (`CONFIG_PSMD_MU_SIM`). The simulated `MU` measures on its own 5 s cycle, independent of `Operation Mode`: a fixed load when `Output State` is `ON`, 0 instantaneous values when it is `OFF` (the simulated no-load case), and accumulated energy that also grows in `LOCAL`/`PAIRING`. `MC` reads and logs only in `OPERATIONAL`. | The simulated values appear in the log in `OPERATIONAL`; energy keeps growing across `LOCAL`/`PAIRING`; a host test covers the values and energy accumulation. |
 | **M5** (implemented, verified 2026-11-28) | Measurement in Matter | Electrical Sensor endpoint, Electrical Power Measurement (all seven instantaneous values, `TBD-C23`) and Power Topology. | Home Assistant shows the values, they follow the simulator and are reported every 5 s. |
 | **M6** (implemented, flashed and booting `OPERATIONAL` on ESP32-C6; `EV-01`–`EV-07` not yet run in Home Assistant) | Energy | Electrical Energy Measurement `0x0091`, `CumulativeEnergyImported` (`EnergyMeasurementStruct`, mWh; IMPE+CUME), `Accuracy` placeholder; `TBD-12`: `MU` keeps the accumulated value across power loss (simulated `MU` in NVS); reset from Home Assistant is deferred (`TBD-38`). | Home Assistant shows the energy increasing, and the behavior across `Power-up` follows `TBD-12`. Reset from Home Assistant is not part of this increment (`TBD-38`). Plan: [`../test/manual/manual-m6-energy.md`](../test/manual/manual-m6-energy.md). |
@@ -93,12 +92,14 @@ taken before M7 on the development board.
 Updating the `MU` with an image transferred from Home Assistant over Matter BDX is
 a separate new feature (`TBD-42`), also outside M0–M8.
 
-**Remember to implement `TBD-43`:** the patterns for `LED0` and `LED1` are decided
-in [`TBD-43`](decisions/TBD-43-led0-and-led1-mode-patterns.md), but no LED0
-function is implemented yet. When `LED0`'s GPIO is assigned (`GAP-02`), add LED0
-to `psmd_board`/`psmd_led` and show the decided patterns for `Operation Mode`,
-`Power-up`, Identify, OTA, `MU` update and fault. Connect Identify, OTA and
-`MU` update when those features are built.
+**Remember to implement `TBD-43`:** the patterns for `Operation Mode LED0` and
+`Operation Mode LED1` are decided in
+[`TBD-43`](decisions/TBD-43-led0-and-led1-mode-patterns.md), but no
+`Operation Mode LED0` function is implemented yet. When `Operation Mode LED0`'s
+GPIO is assigned (`GAP-02`), add `Operation Mode LED0` to `psmd_board`/`psmd_led`
+and show the decided patterns for `LOCAL`, `PAIRING`, `OPERATIONAL`, `IDENTIFY`,
+`OTA`, `OTA-MU`, `FEL` and `Power-up`. Connect `IDENTIFY`, `OTA` and `OTA-MU`
+when those features are built.
 
 **M4 result (2026-11-27):** verified on the dev board. With `Output State = OFF`
 the log showed 0 instantaneous values and 0 mWh. With it `ON`, the log showed
@@ -130,3 +131,8 @@ each one is closed in is given by its exit criterion in the phase table above.
 Open questions (`TBD-NN`) are worked in the phase of the document they affect
 and are defined in [`questions.md`](questions.md) too; they are not repeated
 here.
+
+`TBD-45` (factory firmware rollback) is not part of M1–M8; it must be decided
+before the production release. The production release also requires no
+placeholders in the shipped chapters of [`manual.md`](manual.md) and a decision
+on `TBD-44` (image authentication).

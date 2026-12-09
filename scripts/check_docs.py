@@ -11,6 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DECISIONS = "docs/decisions"
 QUESTIONS = "docs/questions.md"
+MANUAL = "docs/manual.md"
+SPEC = "docs/specification.md"
 # The manual is Swedish, and the glossary keeps the Swedish term column that the
 # manual is written from. Every other document is English.
 SWEDISH_OK = {"docs/manual.md", "docs/glossary.md"}
@@ -32,6 +34,10 @@ ID = re.compile(r"\b(K[1-9]|GAP-\d{2}|TBD-(?:C)?\d{1,3})\b")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 CODE_PATH = re.compile(r"`([\w./-]+\.md)`")
 NUM = re.compile(r"§\s*(\d+(?:\.\d+)*)(?:\s*[–—-]\s*(\d+(?:\.\d+)*))?")
+REQ = re.compile(r"\bREQ-[A-Z]+-\d{3}\b")
+ROW = re.compile(r"^\|\s*(TBD-(?:C)?\d+)\s*\|", re.M)
+SUPERSEDED = re.compile(r"\*\*Superseded by:\*\*\s*(TBD-(?:C)?\d+)")
+SUPERSEDES = re.compile(r"\*\*Supersedes:\*\*\s*(TBD-(?:C)?\d+)")
 
 errors = []
 
@@ -167,12 +173,113 @@ def check_language(path):
             errors.append(f"{rel(path)}:{number}: Swedish text outside manual.md")
 
 
+def decision_ids():
+    """IDs of the records in docs/decisions/, one per file."""
+    return {
+        match.group(1)
+        for path in (ROOT / DECISIONS).glob("TBD-*.md")
+        if (match := re.match(r"(TBD-(?:C)?\d+)", path.name))
+    }
+
+
+def check_id_status():
+    """An ID is open in questions.md or decided in decisions/, never both."""
+    text = (ROOT / QUESTIONS).read_text(encoding="utf-8")
+    opened = set(ROW.findall(text.split("## Decided questions")[0]))
+    for found in sorted(opened & decision_ids()):
+        errors.append(f"{QUESTIONS}: {found} is both open and decided")
+
+
+def check_decisions_index():
+    """Every record is in the index, and every index row has a record."""
+    index = (ROOT / DECISIONS / "README.md").read_text(encoding="utf-8")
+    rows = set(ROW.findall(index))
+    records = decision_ids()
+    for found in sorted(records - rows):
+        errors.append(f"{DECISIONS}/README.md: {found} has no index row")
+    for found in sorted(rows - records):
+        errors.append(f"{DECISIONS}/README.md: {found} has no record")
+
+
+def check_supersede():
+    """Superseded by / Supersedes point at existing records, both ways."""
+    records = {}
+    for path in (ROOT / DECISIONS).glob("TBD-*.md"):
+        match = re.match(r"(TBD-(?:C)?\d+)", path.name)
+        if not match:
+            continue
+        text = path.read_text(encoding="utf-8")
+        records[match.group(1)] = (
+            SUPERSEDED.search(text),
+            SUPERSEDES.search(text),
+        )
+    for found, (old, new) in records.items():
+        if old and old.group(1) not in records:
+            errors.append(f"{DECISIONS}/{found}: {old.group(1)} has no record")
+        if old and old.group(1) in records:
+            target = records[old.group(1)][1]
+            if target is None or target.group(1) != found:
+                errors.append(f"{DECISIONS}/{found}: {old.group(1)} does not supersede it")
+        if new and new.group(1) not in records:
+            errors.append(f"{DECISIONS}/{found}: {new.group(1)} has no record")
+        if new and new.group(1) in records:
+            target = records[new.group(1)][0]
+            if target is None or target.group(1) != found:
+                errors.append(f"{DECISIONS}/{found}: {new.group(1)} does not name it")
+
+
+def check_manual():
+    """manual.md is user-facing: no project IDs and no links into the documents."""
+    path = ROOT / MANUAL
+    for number, line in enumerate(lines(path), 1):
+        for found in ID.findall(line):
+            errors.append(f"{rel(path)}:{number}: {found} is a project ID in the manual")
+        for target in LINK.findall(line):
+            if target.endswith(".md") or target.startswith("docs/"):
+                errors.append(f"{rel(path)}:{number}: link to {target} in the manual")
+
+
+def requirements():
+    """REQ IDs and their rows, from specification.md §10."""
+    text = (ROOT / SPEC).read_text(encoding="utf-8")
+    section = text.split("## 10. Requirements and acceptance criteria")[1]
+    section = section.split("### Test strategy")[0]
+    found = {}
+    for line in section.splitlines():
+        match = re.match(r"\|\s*(REQ-[A-Z]+-\d{3})\s*\|", line)
+        if match:
+            found[match.group(1)] = [
+                cell.strip() for cell in line.strip().strip("|").split("|")
+            ]
+    return found
+
+
+def check_requirements():
+    """Every requirement names a test, and every REQ ID exists in §10."""
+    found = requirements()
+    for req, cells in found.items():
+        test = cells[6] if len(cells) > 6 else ""
+        if test in ("", "[ ]"):
+            errors.append(f"{SPEC}: {req} names no test")
+    for path in MD_FILES:
+        for number, line in enumerate(lines(path), 1):
+            for req in REQ.findall(line):
+                if req not in found:
+                    errors.append(f"{rel(path)}:{number}: {req} is not in §10")
+
+
 def main():
     for document in MD_FILES:
         check_links(document)
         check_sections(document)
         check_ids(document)
         check_language(document)
+
+    check_id_status()
+    check_decisions_index()
+    check_supersede()
+    check_manual()
+    check_requirements()
 
     if errors:
         print("\n".join(errors))
