@@ -24,7 +24,7 @@ increments and their exit criteria are in
 | [`manual-local-control.md`](manual-local-control.md) | Button, `Press Threshold`, debounce, `Operation Mode` transitions, `Operation Mode LED1`, `Output State` and its LED on GPIO1. | `LC-01`–`LC-10` | Run 2026-11-26; `LC-04`, `LC-07`, `LC-08` not run |
 | [`manual-matter.md`](manual-matter.md) | `Commissioning`, the identity Home Assistant shows, control from Home Assistant, reconnect, decommissioning, the `Matter Server` node, `Pairing Timeout`, removing the device while another administrator exists. | `MT-01`–`MT-11` | Run 2026-11-26; `MT-06`, `MT-07` not run |
 | [`manual-m5-measurement.md`](manual-m5-measurement.md) | The Electrical Sensor, the seven instantaneous values in Home Assistant, the 5 s reporting and the values across `Operation Mode` and `Output State`. | `MV-01`–`MV-07` | Run 2026-11-28, pass |
-| [`manual-m6-energy.md`](manual-m6-energy.md) | Electrical Energy Measurement, `CumulativeEnergyImported`, the energy in Home Assistant, across `Operation Mode` and power loss (`TBD-12`), and that energy reset is deferred (`TBD-38`). | `EV-01`–`EV-07` | Not run |
+| [`manual-m6-energy.md`](manual-m6-energy.md) | Electrical Energy Measurement, `CumulativeEnergyImported`, the energy in Home Assistant, across `Operation Mode` and power loss (`TBD-12`), and that energy reset is deferred (`TBD-38`). | `EV-01`–`EV-07` | Run 2026-12-09, pass |
 | [`manual-m8-ota.md`](manual-m8-ota.md) | Matter OTA (`TBD-41`): the requestor, the update offer from Home Assistant, install, power loss, rollback, failure and the `Operation Mode LED1`. Version and vendor/product matching, and fabric access, are Matter's and are not retested (`OTA-04`/`OTA-05`/`OTA-10`); rollback is ESP-IDF's and is covered by `OTA-08` (`OTA-07`). | `OTA-01`–`OTA-03`, `OTA-06`, `OTA-08`, `OTA-09` | Run 2026-12-04; `OTA-03`, `OTA-06`, `OTA-08`, `OTA-09` pass |
 | [`manual-m2-m3.md`](manual-m2-m3.md) | Historical: M2 and M3 as they were written and run. | `TC-01`–`TC-15` | Kept as the M2/M3 record; superseded by the three plans above |
 
@@ -192,3 +192,33 @@ A failed case is recorded as an open question or gap in
 [`../../docs/questions.md`](../../docs/questions.md) when it needs a decision, and the result of
 the increment is recorded in the firmware increment table in
 [`../../docs/project.md`](../../docs/project.md) §4.
+
+### Run 2026-12-09 (M6)
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-09 |
+| Firmware | `main` at `8f54ccf`, built via the `esp-idf` MCP; ESP-IDF 6.1, ESP-Matter 1.6.1, `esp32c6` |
+| Board | ESP32-C6 development board, MAC `40:4C:CA:57:EC:7C` (`PSMD-DEV-404CCA57EC7C`) |
+| Home Assistant | 2026.12.0, Home Assistant Container, `matter-server/1.6.1` (`matter.js/0.18.1`) |
+| Plan | `EV-01`–`EV-07` |
+| Result | 7 pass; notes below |
+
+The flash was **not** erased before the run, so `EV-01` ran on a device that
+already had two `Fabric`s and a stored energy value (`TBD-32` covers the node
+left in the `Matter Server`).
+
+| Case | Result | Note |
+|---|---|---|
+| `EV-01` | pass | Endpoint 1 lists `0x0090`, `0x0091` and `0x009C`; `FeatureMap` of `0x0091` = `0x0005`; `CumulativeEnergyImported` `{0: 113500}` mWh; `Accuracy` with `MeasurementType = 14` (ElectricalEnergy) and one range; `CumulativeEnergyReset` absent and no accepted/generated commands. HA shows the energy entity, nothing `unavailable`. Read from the Matter integration diagnostics, because the `Matter Server` web UI is not published on port 5580 in this Container installation. |
+| `EV-02` | pass | `Output State = OFF` for 28 s: `E=250 mWh` unchanged, `P=0 mW`, one `psmd_measure:` line every 5000 ms |
+| `EV-03` | pass | Short Press and then the HA entity both gave `P=180000 mW` and +250 mWh per 5 s (1750 → 2750 mWh in the log, 0.016 → 0.107 kWh in HA); `OFF` again gave `P=0` and `E` frozen |
+| `EV-04` | pass | `PAIRING` 180.06 s with no `psmd_measure:` line; back to `OPERATIONAL` 3.0 s after the window closed; `E` 3250 → 12500 mWh, i.e. 37 × 250 mWh including the whole window |
+| `EV-05` | pass with note | `IM:ReportData` every 5000 ms, also unchanged; energy reported when it changes. `last_reported` does **not** move for unchanged values (HA 2026.12.0), so the log is the evidence (`TBD-46`) |
+| `EV-06` | pass with note | Power cycle with the output on: the first sample after boot was `E=16000 mWh`, i.e. the stored total, and it stayed there with `Output State = OFF`. The `psmd_mu: Restored accumulated energy` line was missed because the serial capture started about 1.5 s into the boot (USB re-enumeration); the value continuity is the evidence |
+| `EV-07` | pass | No reset button or service and no writable energy attribute in HA (the three hidden entities are `Reboot count`, `Uptime`, `Wi-Fi RSSI`); `CumulativeEnergyReset` absent in the node (`TBD-38`) |
+
+**`TBD-46`** came out of `EV-05`: Home Assistant does not move `last_reported`
+for an unchanged Matter attribute value, in contrast to the expectation the
+plan had, so `MV-04` and `EV-05` now use the log as the cadence evidence.
+
