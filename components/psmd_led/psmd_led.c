@@ -33,7 +33,7 @@ static void set_level(bool on)
 static bool level_for(psmd_led_pattern_t pattern, int64_t now_us)
 {
     switch (pattern) {
-    case PSMD_LED_PATTERN_SOLID:
+    case PSMD_LED_PATTERN_ON:
         return true;
     case PSMD_LED_PATTERN_FAST_BLINK:
         return (now_us / FAST_BLINK_HALF_US) % 2 == 0;

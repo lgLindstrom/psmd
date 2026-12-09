@@ -474,9 +474,9 @@ static void on_output_changed(bool on)
     publish_output_state(on);
 }
 
-static void on_decommission(void)
+static void on_factory_reset(void)
 {
-    ESP_LOGW(TAG, "Decommissioning");
+    ESP_LOGW(TAG, "Factory reset");
     esp_err_t err = esp_matter::factory_reset();
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Factory reset failed: %s", esp_err_to_name(err));
@@ -595,7 +595,7 @@ extern "C" void app_main()
     psmd_mode_callbacks_t callbacks = {};
     callbacks.on_output_changed = on_output_changed;
     callbacks.on_commissioning_window = on_commissioning_window;
-    callbacks.on_decommission = on_decommission;
+    callbacks.on_factory_reset = on_factory_reset;
     ESP_ERROR_CHECK(psmd_mode_init(commissioned, &callbacks));
     ESP_ERROR_CHECK(psmd_measure_start(report_measurement));
     ESP_ERROR_CHECK(psmd_button_init(psmd_mode_button_event));

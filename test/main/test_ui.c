@@ -1,6 +1,6 @@
 /* PSMD – UI bring-up: the two LEDs
  *
- * Blinks the Operation Mode LED fast and the Output State LED slow, so both
+ * Blinks the Operation Mode LED1 fast and the Output State LED slow, so both
  * pins and both drivers are checked on the board. The assertions cover the
  * driver calls; the blink itself is checked by eye.
  */

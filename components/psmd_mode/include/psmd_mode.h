@@ -1,13 +1,13 @@
 /* PSMD – Operation Mode
  *
- * The device state machine (specification §3–4) and the Operation Mode LED:
+ * The device state machine (specification §3–4) and the Operation Mode LED1:
  *
  *   LOCAL  (no Fabric)        Output State only from a Short Press
  *   PAIRING (window open)     a Short Press has no effect; slow blink
  *   OPERATIONAL (in a Fabric) Home Assistant and a Short Press control Output
  *
  * Each mode draws one LED pattern (psmd_led.h): LOCAL off, PAIRING slow blink,
- * OPERATIONAL solid; the 5 s startup Fast Blink temporarily overrides it.
+ * OPERATIONAL on; the 5 s startup Fast Blink temporarily overrides it.
  * Every edge is decided here; the Matter side (fabric table, commissioning
  * window, factory reset) is reached only through the callbacks, so the module
  * needs no CHIP headers and the state machine stays in one place.
@@ -40,8 +40,8 @@ typedef struct {
     void (*on_output_changed)(bool on);
     /** PAIRING entered (open) or left (close) the commissioning window. */
     void (*on_commissioning_window)(bool open);
-    /** Long Press in PAIRING: decommission the device (erase Fabric and Wi-Fi). */
-    void (*on_decommission)(void);
+    /** Long Press in PAIRING: factory-reset the device (erase Fabric and Wi-Fi). */
+    void (*on_factory_reset)(void);
 } psmd_mode_callbacks_t;
 
 /** Start in OPERATIONAL when commissioned, otherwise in LOCAL, and run the 5 s
@@ -60,7 +60,7 @@ void psmd_mode_pairing(void);
 
 /** Button events, from the button task. Short Press toggles Output State in
  *  LOCAL and OPERATIONAL and is ignored in PAIRING; Long Press moves
- *  LOCAL/OPERATIONAL to PAIRING, and in PAIRING decommissions the device
+ *  LOCAL/OPERATIONAL to PAIRING, and in PAIRING factory-resets the device
  *  (`TBD-C21`). */
 void psmd_mode_button_event(psmd_button_event_t event);
 
@@ -76,10 +76,10 @@ void psmd_mode_window_closed(bool commissioned);
  *  turns this into PAIRING. */
 void psmd_mode_fabric_removed(void);
 
-/** OTA activity for the Operation Mode LED (`TBD-43`): `active` while an
+/** OTA activity for the Operation Mode LED1 (`TBD-43`): `active` while an
  *  update is downloaded or applied, `failed` shows the failure pattern for
- *  10 s and then the mode's pattern. `LED0`, the other half of the pattern, is
- *  not present yet (`GAP-02`). */
+ *  10 s and then the mode's pattern. `Operation Mode LED0`, the other half of
+ *  the pattern, is not present yet (`GAP-02`). */
 void psmd_mode_ota(bool active, bool failed);
 
 #ifdef __cplusplus

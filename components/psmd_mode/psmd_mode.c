@@ -35,8 +35,8 @@ static const char *mode_name(psmd_mode_t mode)
 }
 
 /* OTA and the startup blink are not modes: they override the mode's pattern
- * (TBD-43 precedence). Only LED1 exists on the development board (GAP-02), so
- * the failure shows its half of Inverted Fast Blink. */
+ * (TBD-43 precedence). Only Operation Mode LED1 exists on the development
+ * board (GAP-02), so the failure shows its half of Inverted Fast Blink. */
 static void apply_pattern(void)
 {
     if (s_ota_active || s_ota_failed) {
@@ -52,7 +52,7 @@ static void apply_pattern(void)
         psmd_led_set_pattern(PSMD_LED_PATTERN_SLOW_BLINK);
         break;
     case PSMD_MODE_OPERATIONAL:
-        psmd_led_set_pattern(PSMD_LED_PATTERN_SOLID);
+        psmd_led_set_pattern(PSMD_LED_PATTERN_ON);
         break;
     case PSMD_MODE_LOCAL:
     default:
@@ -138,13 +138,13 @@ void psmd_mode_button_event(psmd_button_event_t event)
         break;
     case PSMD_BUTTON_EVENT_LONG_PRESS:
         if (s_mode == PSMD_MODE_PAIRING) {
-            // Leaving PAIRING with Long Press is decommissioning (TBD-C21).
+            // Leaving PAIRING with Long Press is a factory reset (TBD-C21).
             set_mode(PSMD_MODE_LOCAL);
             if (s_callbacks.on_commissioning_window != NULL) {
                 s_callbacks.on_commissioning_window(false);
             }
-            if (s_callbacks.on_decommission != NULL) {
-                s_callbacks.on_decommission();
+            if (s_callbacks.on_factory_reset != NULL) {
+                s_callbacks.on_factory_reset();
             }
         } else {
             set_mode(PSMD_MODE_PAIRING);
