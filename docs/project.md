@@ -49,7 +49,7 @@ its own state and date in the increment table below.
 | # | Phase | Goal | Exit criteria | Depends on |
 |---|---|---|---|---|
 | 1 | Steering | The manual owns the behavior and the other documents derive from it. | No document contradicts the order in §1; `scripts/check_docs.py` passes. | – (done 2026-11-16) |
-| 2 | Manual v1 | The manual covers the first version of the product. | `GAP-05` closed: the UI section is removed or clarified. | Answers from K1 and K4 |
+| 2 | Manual v1 | The manual covers the first version of the product. | The local UI is clarified. Done 2026-12-10: the UI section is removed, and `manual.md` §4.3 and §5.1 give the button, the LEDs and Home Assistant as the whole interface. | – (done 2026-12-10) |
 | 3 | Specification detail | The specification is implementable. | `GAP-01` and `GAP-03` closed: endpoints, clusters, attributes, units, reporting, and the data model per field. `GAP-06` filled in. | 1, and the manual sections involved |
 | 4 | Hardware interface | The interface between hardware and software is fixed. | `GAP-02` closed: the MU I2C interface (`TBD-28`), pin map for the button, the LEDs and the `Output`, active level, debounce and calibration. `GAP-07` closed: connectors, ratings, environment and technical data. | MU interface specification, hardware from K4 |
 | 5 | Verification | Every requirement has an acceptance test. | `GAP-04` closed: non-functional requirements and one concrete test per requirement. | 3 |
