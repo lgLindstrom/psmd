@@ -252,9 +252,14 @@ specification in this document.
 | REQ-F-007 | Measured values shall be computed and reported also when no `Load` is connected. | K1 | Instantaneous values are reported as 0 with no load in `OPERATIONAL`; accumulated energy keeps its value. | specification.md §8 | [manual.md §6.3](manual.md) [manual.md §9](manual.md) | [manual-m5-measurement.md](../test/manual/manual-m5-measurement.md) | Confirmed |
 | REQ-F-008 | Accumulated energy shall be owned by `MU` and continue independently of `Operation Mode`, `MC` power-up and `MU` power loss (`TBD-12`). | K1 | Energy grows while `MC` is in `LOCAL`/`PAIRING`, does not reset on an `MC` restart, and `MU` restores its last value after a power loss. | specification.md §8 | [manual.md §6.3](manual.md) | [manual-m6-energy.md](../test/manual/manual-m6-energy.md) | Confirmed |
 | REQ-F-009 | PSMD shall accept and install a Matter OTA image from Home Assistant, and keep the previous firmware if the new image does not confirm its first boot (`TBD-41`). | K1 | Home Assistant offers an image with a higher version and the device reports the new version after the update; a power loss during download or before the first boot is confirmed leaves a working device. | specification.md §15 | [manual.md §7.1](manual.md) | [manual-m8-ota.md](../test/manual/manual-m8-ota.md) | Confirmed |
+| REQ-N-001 | The firmware image shall fit the `ota_0` partition so that an OTA image can be written to the inactive slot. | K1 (`TBD-41`) | The build reports an image smaller than 0x1E0000 B; the image of 2026-12-09 was 1 870 992 B, 95 % of the slot. | specification.md §14 | [manual.md §7.1](manual.md) | [manual-nfr.md](../test/manual/manual-nfr.md) `NFR-01` | Proposed |
+| REQ-N-002 | Instantaneous measured values shall be reported once per `Measurement Interval` also when they are unchanged. | K4 (`TBD-C11`) | In `OPERATIONAL`, one `IM:ReportData` per 5 s sample for one minute; no gap longer than two intervals. | specification.md §8 | [manual.md §6.3](manual.md) | [manual-m5-measurement.md](../test/manual/manual-m5-measurement.md) `MV-04` | Confirmed 2026-11-28 |
+| REQ-N-003 | Reporting shall resume within one `Measurement Interval` after the device returns to `OPERATIONAL`. | K4 (`TBD-C11`) | After the `Pairing Timeout` closes the window, the first sample and report arrive within 5 s (measured 3.0 s on 2026-12-09). | specification.md §4, §8 | [manual.md §6.1](manual.md) | [manual-m6-energy.md](../test/manual/manual-m6-energy.md) `EV-04` | Confirmed 2026-12-09 |
+| REQ-N-004 | The firmware shall run in steady `OPERATIONAL` without restarting or losing reports. | K5 | After 60 min in `OPERATIONAL` with 5 s reports, Matter's `Uptime` keeps growing, `Reboot count` is unchanged and an `IM:ReportData` arrives every 5 s. | specification.md §14 | – | [manual-nfr.md](../test/manual/manual-nfr.md) `NFR-02` | Proposed |
 
-Non-functional requirements, and concrete acceptance tests for them, are still
-missing; see the gap in [`questions.md`](questions.md).
+Electrical safety, EMC, the environment and power consumption are not firmware
+requirements: they are owned by [`hardware.md`](hardware.md) (`GAP-07`,
+`TBD-13`–`TBD-15`, `TBD-23`, `TBD-25`–`TBD-27`).
 
 ### Test strategy
 
@@ -274,36 +279,53 @@ historical record, not current coverage. How a pass is recorded is in
 
 ## 11. Data model
 
-The table is the preliminary data model. The measured values' fields, types and
-scaling are confirmed (`TBD-20`); the remaining fields are open.
+One measured value is one Matter attribute (`TBD-C12`). `MC` republishes the
+`MU`'s sample and derives nothing (`TBD-C22`), so the sample is already in the
+units Matter uses and `MC` does no scaling. The types below are the fields of
+`psmd_measurement_t` (`components/psmd_mu/include/psmd_measurement.h`).
 
-| Name | Editable | Matter attribute | Matter unit |
-|---|---|---|---|
-| mac_address | no | – | – |
-| onoff | yes | `OnOff` (On/Off) | bool |
-| vac | no | `Voltage` (Electrical Power Measurement) | mV |
-| iac | no | `ActiveCurrent` | mA |
-| papp | no | `ApparentPower` | mVA |
-| pact | no | `ActivePower` | mW |
-| preact | no | `ReactivePower` | mVAR |
-| phase_delay | no | `PowerFactor` | percent100ths |
-| frequency | no | `Frequency` | mHz |
-| energy | no | `CumulativeEnergyImported` (Electrical Energy Measurement) | mWh |
-| friendly_name | yes | – | – |
-| mdb_firmware | no | – | – |
-| mdcb_firmware | no | – | – |
-| location | yes | – | – |
-| geolocation | yes | – | – |
-| mdb_app_id | no | – | – |
+| Name | Type | Unit | Matter attribute | Reported | `Persisted State` |
+|---|---|---|---|---|---|
+| mac_address | 6 bytes | – | – (the per-unit `SerialNumber` is `PSMD-DEV-<MAC>`) | – | no |
+| onoff | bool | – | `OnOff` (`0x0006`) | on change, from the button and from Home Assistant | yes, by Matter; forced `OFF` at `Power-up` (`REQ-F-003`) |
+| vac | `int32` | mV | `Voltage` (`0x0090`) | every 5 s in `OPERATIONAL` | no |
+| iac | `int32` | mA | `ActiveCurrent` | every 5 s in `OPERATIONAL` | no |
+| papp | `int32` | mVA | `ApparentPower` | every 5 s in `OPERATIONAL` | no |
+| pact | `int32` | mW | `ActivePower` | every 5 s in `OPERATIONAL` | no |
+| preact | `int32` | mVAR | `ReactivePower` | every 5 s in `OPERATIONAL` | no |
+| phase_delay | `int32` | percent100ths | `PowerFactor` | every 5 s in `OPERATIONAL` | no |
+| frequency | `int32` | mHz | `Frequency` | every 5 s in `OPERATIONAL` | no |
+| energy | `int64` | mWh | `CumulativeEnergyImported` (`EnergyMeasurementStruct.Energy`) | when it changes | yes, owned by `MU` (`TBD-12`) |
 
-`Editable = yes` means that the value can be changed through the interface.
+The remaining fields of the original model (`friendly_name`, `location`,
+`geolocation`, `mdb_firmware`, `mdcb_firmware`, `mdb_app_id`) have no Matter
+attribute and are not implemented; whether PSMD has them at all is open
+(`TBD-19`, `TBD-20`). Matter's own `NodeLabel` and `Location` keep their
+defaults (`TBD-30`).
 
-The table is a proposal. Which measured values are actually exposed is decided
-in `TBD-C23`: all eight, with the seven instantaneous ones exposed by M5.
-
-Matter scales measured values in mV, mA, mW and mHz, while the data model
-specifies `int64` without a unit. The scaling has to be decided (`TBD-20`).
-Energy accumulates across `MC` power-up and `MU` power loss because `MU` owns it and keeps its last value (`TBD-12`).
+- **Interval.** All eight values come from one sample taken every 5 s
+  (`TBD-C11`). The seven instantaneous ones are reported on every sample; the
+  accumulated energy only when it changes (Matter 1.6.1 allows a
+  non-meaningful delta to be omitted).
+- **`timestamp`.** No value carries one. Matter's instantaneous attributes have
+  none, and the optional `Start`/`End` fields of `EnergyMeasurementStruct` are
+  omitted. `MC` has no time base of its own; a timestamp would have to come from
+  the `MU` or from Matter (`TBD-28`).
+- **Sign convention.** `MC` passes `preact` through unchanged, so the sign
+  convention is part of the `MU` interface (`TBD-28`). `phase_delay` is
+  `PowerFactor` in percent100ths, −10000…10000, and not an angle in degrees
+  (`TBD-C19`).
+- **Energy at `Power-up` and overflow.** `MU` owns the accumulated value and
+  restores it after power loss, so `MC` never resets it (`TBD-12`) and nothing
+  resets it from Home Assistant (`TBD-38`). The range is 0…2^62−1 mWh, the
+  `Energy` constraint, which is also the `Accuracy` range; no wrap is handled
+  because it is not reachable at mains loads (2^62 mWh ≈ 4.6×10^12 kWh).
+- **Editable fields.** `onoff` is the only one, changed by the button and by
+  Home Assistant.
+- **Other persisted values.** The `SerialNumber`, the `Fabric`s, the Wi-Fi
+  credentials and the settings are Matter's and are described in §12 and §14.
+  `Operation Mode` is derived from the `Fabric` count at `Power-up` and is not
+  persisted (§7).
 
 ## 12. Matter and Home Assistant
 
@@ -383,6 +405,39 @@ exactly one of its three topology features; PSMD uses `TreeTopology`, because
 the endpoint measures the load connected to itself (Core §11.8). The
 `AvailableEndpoints` and `ActiveEndpoints` attributes belong to the other
 features and are not used.
+
+### 12.3 Endpoint and attributes
+
+The node is endpoint 0; PSMD's two device types share **endpoint 1**.
+
+| Cluster | Attribute | Type | PSMD |
+|---|---|---|---|
+| Identify `0x0003` | `Identify`, `IdentifyType` | – | Accepted and logged; no visible reaction yet (`TBD-37`). |
+| On/Off `0x0006` | `OnOff` | bool | Mirrors `Output State` in both directions; reported on change. |
+| On/Off `0x0006` | `StartUpOnOff` | enum | `Off` (`0`), which matches `Power-loss Recovery` (§7). |
+| Electrical Power Measurement `0x0090` | `PowerMode` | enum | `AC` (`2`). |
+| Electrical Power Measurement `0x0090` | `NumberOfMeasurementTypes` | uint8 | 7. |
+| Electrical Power Measurement `0x0090` | `Voltage`, `ActiveCurrent`, `ActivePower`, `ApparentPower`, `ReactivePower`, `PowerFactor`, `Frequency` | nullable `int64` | One attribute per instant value, units in §11; `null` (unknown) until the first sample. `ActivePower` comes with the cluster, the other six are added. |
+| Electrical Power Measurement `0x0090` | `Accuracy` | `MeasurementAccuracyStruct` | One entry: `ActivePower`, range 0…200 000 mW, max ±5 %. Placeholder until the `MU` calibration (`TBD-28`, `GAP-02`). |
+| Electrical Power Measurement `0x0090` | `ReactiveCurrent`, `ApparentCurrent`, `RMSVoltage`, `RMSCurrent`, `RMSPower`, `NeutralCurrent`, `HarmonicCurrents`, `HarmonicPhases`, `Ranges` | – | Not exposed. |
+| Electrical Energy Measurement `0x0091` | `CumulativeEnergyImported` | `EnergyMeasurementStruct` | `Energy` in mWh, accumulated by the `MU`; the optional `Start`/`End` timestamp and systime fields are omitted (§11). |
+| Electrical Energy Measurement `0x0091` | `Accuracy` | `MeasurementAccuracyStruct` | One entry: `MeasurementType = ElectricalEnergy`, range 0…2^62−1 mWh. Placeholder as above. |
+| Electrical Energy Measurement `0x0091` | `CumulativeEnergyReset` | – | Absent: nothing resets the total (`TBD-38`). |
+| Power Topology `0x009C` | `FeatureMap` | – | `TreeTopology` only; no `AvailableEndpoints`/`ActiveEndpoints`. |
+| Groups `0x0004`, Level Control `0x0008`, Scenes Management `0x0062` | – | – | Created by the On/Off Plug-in Unit device type; not used by PSMD beyond on/off. |
+
+Reporting:
+
+- In `OPERATIONAL` the seven instantaneous attributes are marked dirty on every
+  5 s sample and reported whether or not the value changed; nothing is published
+  in `LOCAL` or `PAIRING`.
+- `CumulativeEnergyImported` is reported when it changes. Home Assistant also
+  accepts a report of an unchanged value, but Matter 1.6.1 lets the server omit
+  a non-meaningful delta, and the current stack does (`TBD-46`).
+- With `Output State = OFF` the seven instantaneous values are 0 and the energy
+  keeps its value (`TBD-C2`, `TBD-C16`).
+- The report cadence and the retry after a `PAIRING` timeout are requirements in
+  §10 (`REQ-N-002`, `REQ-N-003`).
 
 ## 13. Network and provisioning
 
