@@ -35,7 +35,7 @@ is needed.
 | Requirements, acceptance criterion, traceability, test strategy | [`specification.md`](specification.md) §10 |
 | Component, data model, Matter, Home Assistant, provisioning, security | [`specification.md`](specification.md) §2, §11–15 |
 | Decision, open question, source `K1`–`K6` | [`questions.md`](questions.md) (open), [`decisions/`](decisions/README.md) (decided) |
-| Gap, next step, `GAP-01`–`GAP-07` | [`questions.md`](questions.md) |
+| Gap, next step, `GAP-02`, `GAP-06`, `GAP-07` | [`questions.md`](questions.md) |
 | Plan, phase, order, milestone, simulation, dev board, ESP32-C6, what comes next | [`project.md`](project.md) |
 | Test plan, test case, `PU-NN`, `LC-NN`, `MT-NN`, `TC-NN`, manual test on the board, M2, M3 | [`../test/manual/`](../test/manual/) |
 | Connector, electrical safety, environment, temperature, supply, dimension, weight | [`hardware.md`](hardware.md) |
