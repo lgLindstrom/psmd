@@ -27,6 +27,6 @@ Nothing here is decided. The open values and their IDs (`TBD-13`–`TBD-15`,
 
 ## 2. Radio
 
-The Wi-Fi band (2.4 or 5 GHz) follows the hardware implementation. The network
-requirements the manual states for Home Assistant are therefore still open
-(`GAP-06`).
+The Wi-Fi band (2.4 or 5 GHz) follows the hardware implementation (`GAP-07`).
+The network requirements the manual states for Home Assistant have an
+equivalent in [`specification.md`](specification.md) §13.

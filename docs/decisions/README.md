@@ -70,3 +70,5 @@ successor.
 | TBD-30 | Which values do the mandatory Basic Information attributes carry? | K1 | [TBD-30](TBD-30-basic-information-values.md) |
 | TBD-43 | Which `Operation Mode`s and patterns should `Operation Mode LED0` and `Operation Mode LED1` show? | K1 | [TBD-43](TBD-43-led0-and-led1-mode-patterns.md) |
 | TBD-41 | How should PSMD receive, verify and apply a firmware update, and what should the user see? | K1, K2, K3 | [TBD-41](TBD-41-ota-firmware-update.md) |
+| TBD-29 | Which Home Assistant and Matter Server versions run on the test network? | K1, K3 | [TBD-29](TBD-29-home-assistant-matter-server-versions.md) |
+| TBD-46 | Is the serial `IM:ReportData` line the accepted evidence for the 5 s report cadence? | K3 | [TBD-46](TBD-46-report-cadence-evidence.md) |
