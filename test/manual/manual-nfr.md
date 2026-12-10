@@ -43,7 +43,7 @@ Everything is in [`README.md`](README.md) *Common preconditions*, plus:
 
 | ID | Purpose | Steps | Expected result | REQ |
 |---|---|---|---|---|
-| **NFR-01** | The image fits the `ota_0` slot | Build with `build_project` on the `esp-idf` MCP. Read the reported application binary size and compare it with the 0x1E0000 B of `ota_0` in [`../../partitions.csv`](../../partitions.csv). | The image is smaller than 0x1E0000 B. Record the size and the share of the slot; the image of 2026-12-09 was 1 870 992 B, 95 %. An image at or above the slot size cannot be offered over OTA and blocks the increment. | `REQ-N-001` |
+| **NFR-01** | The image fits the `ota_0` slot | Build with `build_project` on the `esp-idf` MCP. Read the reported application binary size and compare it with the 0x1E0000 B of `ota_0` in [`../../partitions.csv`](../../partitions.csv). | The image is smaller than 0x1E0000 B. Record the size and the share of the slot; the image of 2026-12-10 was 1 870 992 B, 95 %. An image at or above the slot size cannot be offered over OTA and blocks the increment. | `REQ-N-001` |
 | **NFR-02** | Steady `OPERATIONAL` for one hour | Leave the device in `OPERATIONAL` with a load or with `Output State = OFF` for 60 min, serial monitor open, Home Assistant on the device page. | `psmd_main` logs no `rst:` reason after the start of the run, `Reboot count` and `Uptime` in Home Assistant show one continuous session, and an `IM:ReportData` arrives every 5 s throughout. A reboot or a silent period of more than two cycles fails the case. | `REQ-N-004` |
 
 ## 4. Known pitfalls
