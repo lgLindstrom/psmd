@@ -252,7 +252,7 @@ specification in this document.
 | REQ-F-007 | Measured values shall be computed and reported also when no `Load` is connected. | K1 | Instantaneous values are reported as 0 with no load in `OPERATIONAL`; accumulated energy keeps its value. | specification.md §8 | [manual.md §6.3](manual.md) [manual.md §9](manual.md) | [manual-m5-measurement.md](../test/manual/manual-m5-measurement.md) | Confirmed |
 | REQ-F-008 | Accumulated energy shall be owned by `MU` and continue independently of `Operation Mode`, `MC` power-up and `MU` power loss (`TBD-12`). | K1 | Energy grows while `MC` is in `LOCAL`/`PAIRING`, does not reset on an `MC` restart, and `MU` restores its last value after a power loss. | specification.md §8 | [manual.md §6.3](manual.md) | [manual-m6-energy.md](../test/manual/manual-m6-energy.md) | Confirmed |
 | REQ-F-009 | PSMD shall accept and install a Matter OTA image from Home Assistant, and keep the previous firmware if the new image does not confirm its first boot (`TBD-41`). | K1 | Home Assistant offers an image with a higher version and the device reports the new version after the update; a power loss during download or before the first boot is confirmed leaves a working device. | specification.md §15 | [manual.md §7.1](manual.md) | [manual-m8-ota.md](../test/manual/manual-m8-ota.md) | Confirmed |
-| REQ-N-001 | The firmware image shall fit the `ota_0` partition so that an OTA image can be written to the inactive slot. | K1 (`TBD-41`) | The build reports an image smaller than 0x1E0000 B; the image of 2026-12-09 was 1 870 992 B, 95 % of the slot. | specification.md §14 | [manual.md §7.1](manual.md) | [manual-nfr.md](../test/manual/manual-nfr.md) `NFR-01` | Proposed |
+| REQ-N-001 | The firmware image shall fit the `ota_0` partition so that an OTA image can be written to the inactive slot. | K1 (`TBD-41`) | The build reports an image smaller than 0x1E0000 B; the image of 2026-12-10 was 1 870 992 B, 95 % of the slot. | specification.md §14 | [manual.md §7.1](manual.md) | [manual-nfr.md](../test/manual/manual-nfr.md) `NFR-01` | Confirmed 2026-12-10 |
 | REQ-N-002 | Instantaneous measured values shall be reported once per `Measurement Interval` also when they are unchanged. | K4 (`TBD-C11`) | In `OPERATIONAL`, one `IM:ReportData` per 5 s sample for one minute; no gap longer than two intervals. | specification.md §8 | [manual.md §6.3](manual.md) | [manual-m5-measurement.md](../test/manual/manual-m5-measurement.md) `MV-04` | Confirmed 2026-11-28 |
 | REQ-N-003 | Reporting shall resume within one `Measurement Interval` after the device returns to `OPERATIONAL`. | K4 (`TBD-C11`) | After the `Pairing Timeout` closes the window, the first sample and report arrive within 5 s (measured 3.0 s on 2026-12-09). | specification.md §4, §8 | [manual.md §6.1](manual.md) | [manual-m6-energy.md](../test/manual/manual-m6-energy.md) `EV-04` | Confirmed 2026-12-09 |
 | REQ-N-004 | The firmware shall run in steady `OPERATIONAL` without restarting or losing reports. | K5 | After 60 min in `OPERATIONAL` with 5 s reports, Matter's `Uptime` keeps growing, `Reboot count` is unchanged and an `IM:ReportData` arrives every 5 s. | specification.md §14 | – | [manual-nfr.md](../test/manual/manual-nfr.md) `NFR-02` | Proposed |
@@ -440,6 +440,21 @@ Reporting:
   §10 (`REQ-N-002`, `REQ-N-003`).
 
 ## 13. Network and provisioning
+
+The requirements [`manual.md`](manual.md) states in §2.3 and §2.1 have an
+equivalent here:
+
+- PSMD joins a **2.4 GHz** Wi-Fi network. The band follows the radio in the
+  hardware, which is still open (`GAP-07`).
+- The Home Assistant instance that administers PSMD is on the **same network**
+  as PSMD: `Commissioning` uses BLE for the first `Fabric`, and the controller
+  reaches the device over IP afterwards.
+- The controller is Home Assistant with its Matter integration and a
+  `Matter Server`. The firmware is verified against Home Assistant 2026.12.0
+  with `matter-server/1.6.1` (`TBD-29`); the minimum version PSMD supports is
+  open (`TBD-47`).
+- `LOCAL` needs no additional software and no internet connection: it works
+  with the network down (`REQ-F-006`, [`manual.md`](manual.md) §2.1).
 
 Wi-Fi provisioning, reconnection and behavior when Home Assistant is
 unreachable are handled by ESP-Matter according to the Matter specification
