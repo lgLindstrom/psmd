@@ -36,7 +36,7 @@ documentation index is in [`docs/README.md`](docs/README.md).
 ## OTA
 
 - `CONFIG_ENABLE_OTA_REQUESTOR=y` (`TBD-41`): PSMD is a Matter OTA requestor;
-  Home Assistant's Matter Server is the provider.
+  Home Assistant's `Matterjs Server` is the provider.
 - `python3 scripts/make_ota_image.py` wraps `build/psmd.bin` in a Matter OTA
   image with the vendor, product and version from the same `sdkconfig`. Build
   first, and bump `CONFIG_DEVICE_SOFTWARE_VERSION_NUMBER` and

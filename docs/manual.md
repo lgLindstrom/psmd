@@ -64,7 +64,7 @@ Enheten kan användas på två sätt:
 | Krav | Minsta | Rekommenderat |
 |---|---|---|
 | Användning lokalt | Ingen extra mjukvara | – |
-| Home Assistant | Version [ ] med `Matter Server` | Senaste version |
+| Home Assistant | Version 2026.12.0 med `Matter Server` 1.5.2 | Senaste version |
 | Wi-Fi | [ 2,4 GHz ] | [ ] |
 | Nätverk | PSMD och Home Assistant i samma nätverk | – |
 

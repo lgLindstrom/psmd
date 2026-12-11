@@ -73,7 +73,7 @@ investigate/decide. Open questions with source are in
 | **Commissioning** | Idrifttagning / parkoppling | The Matter process by which the device is added to a `Fabric`. | Confirmed |
 | **Pairing Timeout** | Parkopplingstimeout | Time limit that ends `PAIRING`: it returns to `OPERATIONAL` if a `Fabric` remains, otherwise `LOCAL`. 3 minutes per the manual; verification against the Matter specification is open (`TBD-C13`). | TBD |
 | **Fabric** | Fabric | Matter domain that a device belongs to; created by e.g. Home Assistant. | Confirmed |
-| **Matter Server** | Matter Server | Home Assistant component required for the Matter connection. | Confirmed |
+| **Matterjs Server** | Matter Server | The Matter controller's server: the image `ghcr.io/matter-js/matterjs-server`, run as the compose service `matter-server`. Home Assistant ships it as its `Matter Server` app, which is the name the manual and the Home Assistant paths use. | Confirmed |
 | **Home Assistant (HA)** | Home Assistant | The system PSMD can be integrated with. | Confirmed |
 | **Decommissioning** | Avregistrering | Removing the device from a `Fabric` and from Home Assistant. Removing the last `Fabric` sends the device to `PAIRING` and erases the Wi-Fi credentials (`TBD-C21`, `TBD-36`); removing another controller's `Fabric` is open (`TBD-35`). | Confirmed |
 

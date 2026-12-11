@@ -27,4 +27,4 @@ Home Assistant's `matter` entity writes state for every `ATTRIBUTE_UPDATED` and
 `async_set` moves `last_reported` for an unchanged value, so the integration
 could show a cadence – but the unchanged reports are dropped before it, so it
 does not. Observed 2026-12-09 on Home Assistant 2026.12.0 with
-`matter-server/1.6.1` (`TBD-29`).
+`ghcr.io/matter-js/matterjs-server:1.5.2` (`TBD-29`).

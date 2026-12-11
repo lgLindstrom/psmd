@@ -72,3 +72,5 @@ successor.
 | TBD-41 | How should PSMD receive, verify and apply a firmware update, and what should the user see? | K1, K2, K3 | [TBD-41](TBD-41-ota-firmware-update.md) |
 | TBD-29 | Which Home Assistant and Matter Server versions run on the test network? | K1, K3 | [TBD-29](TBD-29-home-assistant-matter-server-versions.md) |
 | TBD-46 | Is the serial `IM:ReportData` line the accepted evidence for the 5 s report cadence? | K3 | [TBD-46](TBD-46-report-cadence-evidence.md) |
+| TBD-19 | What do `PSMD`, `MDCB`, `MDB` and `DPS` stand for, and where are their responsibilities? | K5, K1 | [TBD-19](TBD-19-legacy-abbreviations.md) |
+| TBD-47 | Which is the minimum Home Assistant version PSMD supports? | K1, K3 | [TBD-47](TBD-47-minimum-home-assistant-version.md) |
