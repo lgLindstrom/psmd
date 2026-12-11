@@ -22,7 +22,9 @@ Covers [`../../docs/specification.md`](../../docs/specification.md) §6 and §7:
 - `Output State = OFF` after every `Power-up` (`Power-loss Recovery`,
   `REQ-F-003`), so the `Output State LED` on the same line is off too.
 - The per-unit `SerialNumber`, stored once.
-- The onboarding code, printed only while the device has no `Fabric`.
+- The onboarding code, printed only while the device has no `Fabric`. The
+  development board prints it; a production unit carries it on a label
+  (`TBD-24`).
 
 Not covered: pairing itself (see [`manual-matter.md`](manual-matter.md)), the
 button and the mode transitions (see

@@ -30,7 +30,8 @@ measurement (M4–M6), and the production board (`GAP-02`).
 ## 2. Preconditions
 
 Everything is in [`README.md`](README.md) *Common preconditions*. The
-onboarding code is read from the serial log. `MT-01` starts from a device with
+onboarding code is read from the serial log; a production unit carries it on a
+label affixed to the device (`TBD-24`). `MT-01` starts from a device with
 no `Fabric`; the later cases say what state they need.
 
 ## 3. Test cases

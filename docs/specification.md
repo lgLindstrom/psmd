@@ -92,7 +92,7 @@ Home Assistant and the `Matterjs Server` are outside PSMD and are responsible fo
 | `PAIRING` | Successful `Commissioning` | `OPERATIONAL` | The device is added to a `Fabric`. | [manual.md §6.1](manual.md) |
 | `PAIRING` | `Pairing Timeout` or failed connection | `OPERATIONAL` or `LOCAL` | `OPERATIONAL` when a `Fabric` remains, otherwise `LOCAL`. `Pairing Timeout` is 3 min; verification against ESP-Matter/Matter is open (`TBD-C13`). | [manual.md §6.1](manual.md) |
 | `PAIRING` | `Long Press` | `LOCAL` | `Factory Reset`: the window closes, the `Fabric`s and the Wi-Fi credentials are erased, and the device restarts in `LOCAL` (`TBD-C21`). | [manual.md §6.1](manual.md) |
-| `OPERATIONAL` | The last `Fabric` is removed | `PAIRING` | Controller-side `Decommissioning`: the window opens again, the onboarding code is printed and the Wi-Fi credentials are erased (`TBD-C21`, `TBD-36`). | [manual.md §6.5](manual.md) |
+| `OPERATIONAL` | The last `Fabric` is removed | `PAIRING` | Controller-side `Decommissioning`: the window opens again and the Wi-Fi credentials are erased (`TBD-C21`, `TBD-36`); the code is read from the label on the device (`TBD-24`). | [manual.md §6.5](manual.md) |
 | `OPERATIONAL` | `Long Press` | `PAIRING` | | [manual.md §6.1](manual.md) |
 
 `IDENTIFY`, `OTA`, `OTA-MU` and `FEL` are transient `Operation Mode`s. The device
@@ -327,14 +327,20 @@ of `psmd_measurement_t` (`components/psmd_mu/include/psmd_measurement.h`);
   Home Assistant.
 - The commissioning QR is the Matter onboarding payload, built from
   `VendorID`/`ProductID`, the discriminator and passcode, and the BLE rendezvous
-  flag. The device prints it and the manual pairing code at every `Power-up`
-  whenever a commissioning window opens: with `Long Press` into `PAIRING`, and
-  after the last `Fabric` is removed (`TBD-C21`); the window lasts 3 min and the
+  flag (`TBD-24`).
+- A shipped unit carries its own discriminator and passcode, provisioned at
+  production, and a **label affixed to the device** with its QR code and manual
+  pairing code. The firmware neither prints nor displays the code, and
+  [`manual.md` §12.1](manual.md) only says where the label is.
+- A commissioning window opens with `Long Press` into `PAIRING` and after the
+  last `Fabric` is removed (`TBD-C21`); it lasts 3 min and the
   `Operation Mode LED1` slow-blinks while it is open (`TBD-33`). The window
-  ESP-Matter opens at `Power-up` is closed again, so no code is printed and the
-  device does not advertise for pairing then. Every unit currently carries chip's test values, so all units share one
-  code (`TBD-24`).
-- [`manual.md` §4.4](manual.md) shows the code of the dev board as an example.
+  ESP-Matter opens at `Power-up` is closed again, so the device does not
+  advertise for pairing then.
+- A development build keeps CHIP's test payload, so all development boards share
+  one code, and prints the QR and the manual pairing code to the serial log when
+  a window opens. That log is how the manual test plans read the code; it is not
+  the product behavior, and the dev board has no label.
 - `Operation Mode` and transitions: §3–4. Measurement: §8.
 - All eight measured values are exposed (`TBD-C23`).
 - Home Assistant's Matter integration shows `ActivePower` as a primary sensor

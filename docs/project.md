@@ -146,5 +146,6 @@ here.
 
 `TBD-45` (factory firmware rollback) is not part of M1–M8; it must be decided
 before the production release. The production release also requires no
-placeholders in the shipped chapters of [`manual.md`](manual.md) and a decision
-on `TBD-44` (image authentication).
+placeholders in the shipped chapters of [`manual.md`](manual.md), a decision
+on `TBD-44` (image authentication), and per-unit commissioning data with its
+label (`TBD-48`).

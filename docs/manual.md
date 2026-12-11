@@ -251,7 +251,8 @@ gången. Ingen tidigare parkoppling har skett.
 2. Håll knappen intryckt (`Long Press`, > 3 s) tills `Operation Mode LED1`
    blinkar långsamt (1 s tänd / 1 s släckt). Enheten är i `PAIRING` och
    parningsfönstret är öppet.
-3. Enheten tillhandahåller parkopplingskoden: QR-koden eller den manuella koden.
+3. Parkopplingskoden finns på etiketten på enheten: QR-koden eller den manuella
+   koden.
 4. Under `PAIRING` har `Short Press` ingen effekt på utgången.
 
 **I Home Assistant:** starta parkopplingen via Matter.
@@ -269,8 +270,8 @@ gången. Ingen tidigare parkoppling har skett.
 ### 6.5 Avregistrering
 
 Du tar bort parkopplingen i Home Assistant. Det tar bort Home Assistants
-`Fabric`. När den sista `Fabric` tas bort går enheten till `PAIRING`, visar
-parkopplingskoden och raderar Wi-Fi-uppgifterna.
+`Fabric`. När den sista `Fabric` tas bort går enheten till `PAIRING` och raderar
+Wi-Fi-uppgifterna. Parkopplingskoden finns på etiketten på enheten.
 
 [Hur du tar bort en parkoppling som skapats av en annan kontroller]
 
@@ -383,5 +384,5 @@ dokumentation.
 
 ![QR-kod för parkoppling](images/qr-pairing-example.png)
 
-*QR-koden och den manuella koden för parkoppling. [Var koden för en färdig enhet
-finns]*
+*Etiketten på enheten visar parkopplingskoden som QR-kod och som manuell kod.
+Bilden är ett exempel.*

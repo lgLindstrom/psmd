@@ -76,3 +76,4 @@ successor.
 | TBD-47 | Which is the minimum Home Assistant version PSMD supports? | K1, K3 | [TBD-47](TBD-47-minimum-home-assistant-version.md) |
 | TBD-16 | Should `Output State` be used, or `Relay State`/`Power State`? | K6 | [TBD-16](TBD-16-output-state-term.md) |
 | TBD-20 | Should the data model's fields, types and scaling be confirmed and documented per field? | K5 | [TBD-20](TBD-20-no-identity-fields.md) |
+| TBD-24 | Where does the commissioning code/QR come from, and when can it be printed in the manual? | K1, K2 | [TBD-24](TBD-24-commissioning-code.md) |
