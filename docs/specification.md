@@ -54,7 +54,7 @@ PSMD consists of three functional units:
 ```mermaid
 flowchart LR
     Load[Load] --- PSMD[PSMD]
-    PSMD -- Matter --> MS[Matter Server]
+    PSMD -- Matter --> MS[Matterjs Server]
     MS --- HA[Home Assistant]
 ```
 
@@ -67,7 +67,7 @@ PSMD is responsible for:
 - working without a cloud service or an internet connection in `LOCAL`, sending
   no data outside the local network (`TBD-C15`).
 
-Home Assistant and the `Matter Server` are outside PSMD and are responsible for
+Home Assistant and the `Matterjs Server` are outside PSMD and are responsible for
 `Commissioning`, automations and the user interface.
 
 ## 3. Operation Modes
@@ -298,10 +298,10 @@ units Matter uses and `MC` does no scaling. The types below are the fields of
 | energy | `int64` | mWh | `CumulativeEnergyImported` (`EnergyMeasurementStruct.Energy`) | when it changes | yes, owned by `MU` (`TBD-12`) |
 
 The remaining fields of the original model (`friendly_name`, `location`,
-`geolocation`, `mdb_firmware`, `mdcb_firmware`, `mdb_app_id`) have no Matter
-attribute and are not implemented; whether PSMD has them at all is open
-(`TBD-19`, `TBD-20`). Matter's own `NodeLabel` and `Location` keep their
-defaults (`TBD-30`).
+`geolocation`) have no Matter attribute and are not implemented; whether PSMD
+has them at all is open (`TBD-20`). `MDCB`, `MDB` and `DPS` are terms from an
+earlier draft that do not belong to the project (`TBD-19`). Matter's own
+`NodeLabel` and `Location` keep their defaults (`TBD-30`).
 
 - **Interval.** All eight values come from one sample taken every 5 s
   (`TBD-C11`). The seven instantaneous ones are reported on every sample; the
@@ -366,8 +366,9 @@ defaults (`TBD-30`).
   (`TBD-31`).
 - `Pairing`/`Commissioning` Timeout, `Decommissioning`, `Factory Reset`,
   Wi-Fi provisioning, behavior when Home Assistant is unreachable, `Reconnect`,
-  handling of multiple `Fabric` and the HA/Matter Server version are handled by
-  ESP-Matter according to the Matter specification (`TBD-C13`).
+  handling of multiple `Fabric` and the Home Assistant / `Matterjs Server`
+  version are handled by ESP-Matter according to the Matter specification
+  (`TBD-C13`).
 
 ### 12.1 Device types
 
@@ -450,9 +451,10 @@ equivalent here:
   as PSMD: `Commissioning` uses BLE for the first `Fabric`, and the controller
   reaches the device over IP afterwards.
 - The controller is Home Assistant with its Matter integration and a
-  `Matter Server`. The firmware is verified against Home Assistant 2026.12.0
-  with `matter-server/1.6.1` (`TBD-29`); the minimum version PSMD supports is
-  open (`TBD-47`).
+  `Matterjs Server`: the image `ghcr.io/matter-js/matterjs-server`, run as the
+  compose service `matter-server`. The firmware is verified against, and
+  requires at least, Home Assistant 2026.12.0 with `Matterjs Server` 1.5.2
+  (`TBD-29`, `TBD-47`).
 - `LOCAL` needs no additional software and no internet connection: it works
   with the network down (`REQ-F-006`, [`manual.md`](manual.md) §2.1).
 
@@ -513,8 +515,8 @@ authentication of a production image is open (`TBD-44`).
 Firmware update is Matter OTA (`TBD-41`): the OTA Software Update Requestor
 cluster (`0x002A`) on the root endpoint, enabled with
 `CONFIG_ENABLE_OTA_REQUESTOR=y` in `sdkconfig.defaults`. PSMD implements only the
-requestor; the provider is the Matter controller. Home Assistant's Matter Server
-serves a Matter OTA image over BDX: with `enable_test_net_dcl` from
+requestor; the provider is the Matter controller. Home Assistant's
+`Matterjs Server` serves a Matter OTA image over BDX: with `enable_test_net_dcl` from
 `/config/updates`, for a certified product from the DCL. The update is started
 from Home Assistant; PSMD has no button or gesture for it. The image is
 `build/psmd.bin` wrapped by `ota_image_tool.py` with the vendor and product IDs,

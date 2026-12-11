@@ -15,7 +15,7 @@
 
 Covers [`../../docs/specification.md`](../../docs/specification.md) §4 and §12–13:
 
-- `Commissioning` over BLE into the `Matter Server` on the test network.
+- `Commissioning` over BLE into the `Matterjs Server` on the test network.
 - The identity and the mandatory attributes Home Assistant shows.
 - `Output State` controlled from Home Assistant.
 - Reconnect after a restart.

@@ -202,7 +202,7 @@ the increment is recorded in the firmware increment table in
 | Date | 2026-12-09 |
 | Firmware | `main` at `8f54ccf`, built via the `esp-idf` MCP; ESP-IDF 6.1, ESP-Matter 1.6.1, `esp32c6` |
 | Board | ESP32-C6 development board, MAC `40:4C:CA:57:EC:7C` (`PSMD-DEV-404CCA57EC7C`) |
-| Home Assistant | 2026.12.0, Home Assistant Container, `matter-server/1.6.1` (`matter.js/0.18.1`) |
+| Home Assistant | 2026.12.0, Home Assistant Container, `ghcr.io/matter-js/matterjs-server:1.5.2` (`matter.js/0.18.1`) |
 | Plan | `EV-01`–`EV-07` |
 | Result | 7 pass; notes below |
 

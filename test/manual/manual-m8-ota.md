@@ -24,7 +24,7 @@ repository.
 | v1 firmware (commit, build time) | |
 | v2 firmware (commit, build time) | |
 | Home Assistant version | |
-| Matter Server version | |
+| `Matterjs Server` version | `ghcr.io/matter-js/matterjs-server:1.5.2` |
 | `enable_test_net_dcl` | |
 | OTA image (name, size, SHA-256) | |
 | Board before `OTA-01` | |
