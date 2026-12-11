@@ -274,10 +274,10 @@ Du tar bort parkopplingen i Home Assistant. Det tar bort Home Assistants
 Wi-Fi-uppgifterna. Parkopplingskoden finns på etiketten på enheten.
 
 > **Ta bort enheten på rätt sätt.** Ta bort enheten inifrån Matter-integrationen
-> i Home Assistant (Inställningar → Enheter och tjänster → Matter → enheten),
-> inte via Home Assistants allmänna enhetslista. Tas den bort på fel ställe kan
-> en post bli kvar och enheten går då inte att parkoppla igen, trots att den inte
-> syns bland dina enheter.
+> i Home Assistant (Inställningar → Anslutning → Matter → Enheter), inte via
+> Home Assistants allmänna enhetslista. Tas den bort på fel ställe kan en post
+> bli kvar och enheten går då inte att parkoppla igen, trots att den inte syns
+> bland dina enheter.
 
 Har du lagt till enheten från Home Assistant-appen på Android är den också
 registrerad i Google Home. Ta bort den även där om den ska bort helt.
