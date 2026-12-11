@@ -281,12 +281,12 @@ historical record, not current coverage. How a pass is recorded is in
 
 One measured value is one Matter attribute (`TBD-C12`). `MC` republishes the
 `MU`'s sample and derives nothing (`TBD-C22`), so the sample is already in the
-units Matter uses and `MC` does no scaling. The types below are the fields of
-`psmd_measurement_t` (`components/psmd_mu/include/psmd_measurement.h`).
+units Matter uses and `MC` does no scaling. The measured values are the fields
+of `psmd_measurement_t` (`components/psmd_mu/include/psmd_measurement.h`);
+`onoff` is the `OnOff` state, not a sample (`TBD-20`).
 
 | Name | Type | Unit | Matter attribute | Reported | `Persisted State` |
 |---|---|---|---|---|---|
-| mac_address | 6 bytes | – | – (the per-unit `SerialNumber` is `PSMD-DEV-<MAC>`) | – | no |
 | onoff | bool | – | `OnOff` (`0x0006`) | on change, from the button and from Home Assistant | yes, by Matter; forced `OFF` at `Power-up` (`REQ-F-003`) |
 | vac | `int32` | mV | `Voltage` (`0x0090`) | every 5 s in `OPERATIONAL` | no |
 | iac | `int32` | mA | `ActiveCurrent` | every 5 s in `OPERATIONAL` | no |
@@ -296,12 +296,6 @@ units Matter uses and `MC` does no scaling. The types below are the fields of
 | phase_delay | `int32` | percent100ths | `PowerFactor` | every 5 s in `OPERATIONAL` | no |
 | frequency | `int32` | mHz | `Frequency` | every 5 s in `OPERATIONAL` | no |
 | energy | `int64` | mWh | `CumulativeEnergyImported` (`EnergyMeasurementStruct.Energy`) | when it changes | yes, owned by `MU` (`TBD-12`) |
-
-The remaining fields of the original model (`friendly_name`, `location`,
-`geolocation`) have no Matter attribute and are not implemented; whether PSMD
-has them at all is open (`TBD-20`). `MDCB`, `MDB` and `DPS` are terms from an
-earlier draft that do not belong to the project (`TBD-19`). Matter's own
-`NodeLabel` and `Location` keep their defaults (`TBD-30`).
 
 - **Interval.** All eight values come from one sample taken every 5 s
   (`TBD-C11`). The seven instantaneous ones are reported on every sample; the
