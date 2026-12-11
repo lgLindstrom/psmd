@@ -82,9 +82,6 @@ and stays unchanged.
 
 | ID | Question | Source | Affects | Status / next step |
 |---|---|---|---|---|
-| TBD-16 | Should `Output State` be used, or `Relay State`/`Power State`? | K6 | Glossary | Awaiting decision |
-| TBD-17 | Should `Persisted State` be used as the term for stored state? | K6 | Glossary | Awaiting decision |
-| TBD-18 | Should `Relay` be used in user documentation, or only internally? | K6 | Glossary, manual | Awaiting decision |
 
 ### Architecture and data model
 

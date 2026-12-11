@@ -74,3 +74,4 @@ successor.
 | TBD-46 | Is the serial `IM:ReportData` line the accepted evidence for the 5 s report cadence? | K3 | [TBD-46](TBD-46-report-cadence-evidence.md) |
 | TBD-19 | What do `PSMD`, `MDCB`, `MDB` and `DPS` stand for, and where are their responsibilities? | K5, K1 | [TBD-19](TBD-19-legacy-abbreviations.md) |
 | TBD-47 | Which is the minimum Home Assistant version PSMD supports? | K1, K3 | [TBD-47](TBD-47-minimum-home-assistant-version.md) |
+| TBD-16 | Should `Output State` be used, or `Relay State`/`Power State`? | K6 | [TBD-16](TBD-16-output-state-term.md) |

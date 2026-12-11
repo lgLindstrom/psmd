@@ -132,9 +132,9 @@ wording.
 | Term (EN) | Definition | Status |
 |---|---|---|
 | **Transition** | Change of `Operation Mode`, e.g. `LOCAL → PAIRING`. | Proposed |
-| **Relay** | The physical component that closes/opens the `Output`. | Proposed |
+| **Relay** | The physical component that closes/opens the `Output`. Internal: it is not used in [`manual.md`](manual.md), which says `Output` (`TBD-16`). | Confirmed |
 | **Boot Mode** | The `Operation Mode` the device starts in at `Power-up`: `LOCAL` the first time, otherwise `OPERATIONAL` if the device was previously connected. | Confirmed |
-| **Persisted State** | State that is stored in non-volatile memory and restored at `Power-up`. | Proposed |
+| **Persisted State** | State that is stored in non-volatile memory and restored at `Power-up`. | Confirmed |
 | **Pairing Window** | Period during `PAIRING` when `Commissioning` is allowed. Closed by `Pairing Timeout`, a successful `Commissioning`, or a `Long Press` (`Factory Reset`). | Proposed |
 | **Commissioning Timeout** | Time limit for the `Commissioning` process itself. To be verified against the Matter specification. | TBD |
 | **Fallback** | Automatic change out of `PAIRING` when it fails or `Pairing Timeout` expires: to `OPERATIONAL` if a `Fabric` remains, otherwise `LOCAL`. | Proposed |

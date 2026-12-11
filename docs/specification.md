@@ -176,8 +176,8 @@ the log (§14).
 - The Wi-Fi credentials are erased when the last `Fabric` is removed
   (`TBD-36`), so the device leaves the network with its last administrator. A
   controller-side removal is not a factory reset; everything else is kept.
-- Which state is otherwise stored and restored is not decided; accumulated
-  energy is owned by `MU` (`TBD-C22`).
+- Which other state is `Persisted State` – stored and restored at `Power-up` – is
+  not decided; accumulated energy is owned by `MU` (`TBD-C22`).
 - `Factory Reset` is the device-side `Long Press` in `PAIRING` (`TBD-C21`):
   `Fabric`s, Wi-Fi credentials and settings are erased and the device restarts
   in `LOCAL`; the firmware version is unchanged (`TBD-45`).
