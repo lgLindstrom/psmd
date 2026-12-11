@@ -273,6 +273,15 @@ Du tar bort parkopplingen i Home Assistant. Det tar bort Home Assistants
 `Fabric`. När den sista `Fabric` tas bort går enheten till `PAIRING` och raderar
 Wi-Fi-uppgifterna. Parkopplingskoden finns på etiketten på enheten.
 
+> **Ta bort enheten på rätt sätt.** Ta bort enheten inifrån Matter-integrationen
+> i Home Assistant (Inställningar → Enheter och tjänster → Matter → enheten),
+> inte via Home Assistants allmänna enhetslista. Tas den bort på fel ställe kan
+> en post bli kvar och enheten går då inte att parkoppla igen, trots att den inte
+> syns bland dina enheter.
+
+Har du lagt till enheten från Home Assistant-appen på Android är den också
+registrerad i Google Home. Ta bort den även där om den ska bort helt.
+
 [Hur du tar bort en parkoppling som skapats av en annan kontroller]
 
 ### 6.6 Fabriksåterställning
@@ -326,6 +335,7 @@ snabbt i motfas (`Inverted Fast Blink`) visar det driftläget `FEL`.
 |---|---|---|
 | Ingen av lysdioderna lyser | Enheten saknar spänning | Kontrollera att enheten sitter i vägguttaget |
 | Går inte att lägga till i Home Assistant | `Matter Server` saknas eller enheten är inte i `PAIRING` | Kontrollera `Matter Server` och upprepa parkopplingen |
+| Enheten går inte att lägga till trots att den är i `PAIRING` | En post från en tidigare parkoppling finns kvar i Home Assistant | Ta bort enheten via Matter-integrationen och försök igen. En fabriksåterställning tar bort enhetens parkopplingar men inte posten i Home Assistant |
 | Inga mätvärden visas | Enheten är inte i `OPERATIONAL`, eller Home Assistant når den inte | Kontrollera driftläget och anslutningen till Home Assistant |
 | Båda lägeslysdioderna blinkar snabbt i motfas | `FEL` eller misslyckad uppdatering | Kontrollera Home Assistant och felet i loggen; mönstret varar i 10 s |
 | [ ] | [ ] | [ ] |
