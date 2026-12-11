@@ -87,7 +87,6 @@ and stays unchanged.
 
 | ID | Question | Source | Affects | Status / next step |
 |---|---|---|---|---|
-| TBD-20 | Should the data model's fields, types and scaling (e.g. `int64` for measured values) be confirmed and documented per field? | K5 | `specification.md` §11–12, Matter reporting | The measured values are confirmed and documented per field in `specification.md` §11: one Matter attribute each, `int64` in the Matter unit (mV, mA, mVA, mW, mVAR, percent100ths, mHz). Remaining: the non-measured fields (`mac_address`, `friendly_name`, `location`, `geolocation`) have no Matter mapping. |
 
 ## Decided questions
 

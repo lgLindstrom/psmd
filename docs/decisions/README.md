@@ -75,3 +75,4 @@ successor.
 | TBD-19 | What do `PSMD`, `MDCB`, `MDB` and `DPS` stand for, and where are their responsibilities? | K5, K1 | [TBD-19](TBD-19-legacy-abbreviations.md) |
 | TBD-47 | Which is the minimum Home Assistant version PSMD supports? | K1, K3 | [TBD-47](TBD-47-minimum-home-assistant-version.md) |
 | TBD-16 | Should `Output State` be used, or `Relay State`/`Power State`? | K6 | [TBD-16](TBD-16-output-state-term.md) |
+| TBD-20 | Should the data model's fields, types and scaling be confirmed and documented per field? | K5 | [TBD-20](TBD-20-no-identity-fields.md) |
