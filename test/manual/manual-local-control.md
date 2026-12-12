@@ -33,6 +33,12 @@ A stopwatch helps for `LC-04`, `LC-08` and `LC-09`.
 
 ## 3. Test cases
 
+`LC-04`, `LC-07` and `LC-08` confirm the real button. The event logic itself – the
+30 ms debounce, the 3 s `Press Threshold`, one event per press and contact
+bounce – is proven on the host by
+[`components/psmd_button/test/host/run.sh`](../../components/psmd_button/test/host/run.sh);
+run that before these cases.
+
 | ID | Purpose | Steps | Expected result | REQ |
 |---|---|---|---|---|
 | **LC-01** | `Short Press` in `LOCAL` | On a device with no `Fabric`, press the button for less than 1 s; press again. | `psmd_button: Short Press` and `Output State = ON` then `OFF`; GPIO1 and the `Output State LED` follow; the `Operation Mode LED1` is off; nothing else in the log. | `REQ-F-001`, `REQ-F-006` |
