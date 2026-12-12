@@ -71,6 +71,9 @@ investigate/decide. Open questions with source are in
 | Term (EN) | Swedish (manual.md) | Definition | Status |
 |---|---|---|---|
 | **Commissioning** | Idrifttagning / parkoppling | The Matter process by which the device is added to a `Fabric`. | Confirmed |
+| **Manual Pairing Code** | Manuell kod | The 11-digit code on the device label, entered by hand when the QR code cannot be scanned. Per-unit and provisioned at production (`TBD-24`). | Confirmed |
+| **QR Code** | QR-kod | The label's machine-readable form of the onboarding payload, built from the discriminator and passcode. Per-unit and provisioned at production (`TBD-24`). | Confirmed |
+| **Label** (device label) | Etikett | The label affixed to the device that carries its `QR Code` and `Manual Pairing Code` (`TBD-24`). | Confirmed |
 | **Pairing Timeout** | Parkopplingstimeout | Time limit that ends `PAIRING`: it returns to `OPERATIONAL` if a `Fabric` remains, otherwise `LOCAL`. 3 minutes per the manual; verification against the Matter specification is open (`TBD-C13`). | TBD |
 | **Fabric** | Fabric | Matter domain that a device belongs to; created by e.g. Home Assistant. | Confirmed |
 | **Matterjs Server** | Matter Server | The Matter controller's server: the image `ghcr.io/matter-js/matterjs-server`, run as the compose service `matter-server`. Home Assistant ships it as its `Matter Server` app, which is the name the manual and the Home Assistant paths use. | Confirmed |

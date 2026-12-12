@@ -2,6 +2,11 @@
 
 **Power Switch and Measurement Device (PSMD)**
 
+> **Historical:** this is the M2/M3 record, kept as it was written and run.
+> It is superseded by [`manual-matter.md`](manual-matter.md),
+> [`manual-power-up.md`](manual-power-up.md) and
+> [`manual-local-control.md`](manual-local-control.md).
+
 > Related: [`../../docs/project.md`](../../docs/project.md), [`../../docs/specification.md`](../../docs/specification.md),
 > [`../../docs/questions.md`](../../docs/questions.md), [`../../docs/decisions/README.md`](../../docs/decisions/README.md), [`../../docs/manual.md`](../../docs/manual.md)
 

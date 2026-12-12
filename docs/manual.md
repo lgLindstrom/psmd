@@ -368,6 +368,7 @@ dokumentation.
 | `Operation Mode LED0` / `Operation Mode LED1` | Lägeslysdiod 0 / lägeslysdiod 1 | Visar tillsammans `Operation Mode` och pågående aktivitet |
 | `Output State LED` (LED2) | Utgångslysdiod | Visar utgångstillstånd |
 | `Commissioning` | Idrifttagning | Matter-processen för att lägga till enheten |
+| `Fabric` | Fabric | Matter-domän som enheten tillhör och som skapas av en kontroller, till exempel Home Assistant |
 | `Pairing Timeout` | Parkopplingstimeout | Preliminärt 3 min; därefter `OPERATIONAL` om en `Fabric` finns, annars `LOCAL` |
 | `On` | Tänd | Lysdiod som lyser utan att blinka |
 | `Off` | Släckt | Lysdiod som inte lyser |
@@ -393,7 +394,7 @@ dokumentation.
 
 ### 12.1 Parkopplingskod
 
-![QR-kod för parkoppling](images/qr-pairing-example.png)
+[Bild på etiketten med parkopplingskoden]
 
-*Etiketten på enheten visar parkopplingskoden som QR-kod och som manuell kod.
-Bilden är ett exempel.*
+Etiketten på enheten visar parkopplingskoden som QR-kod och som manuell kod.
+Koden gäller bara din enhet.
