@@ -104,6 +104,8 @@ questions are in [`decisions/`](decisions/README.md).
 |---|---|---|---|---|
 | GAP-02 | High | Hardware/software | Pin map for the button, the LEDs and the `Output`, active level, pull-up/pull-down, debounce, the MU I2C interface (`TBD-28`), measurement ranges and calibration. The development board's pins and active levels are decided (`TBD-C20`); the production board's pin map and the debounce for the real button are still open. | [`specification.md`](specification.md) §14 |
 | GAP-07 | Medium | Hardware document | [`hardware.md`](hardware.md) is a stub: connectors, electrical safety, environment and technical data are open (`TBD-13`–`TBD-15`, `TBD-23`, `TBD-25`–`TBD-27`). | [`hardware.md`](hardware.md) |
+| GAP-08 | Medium | Requirements, production | No requirement or acceptance test covers the per-unit commissioning code and the label affixed to the device, which `TBD-24` decides: the code exists per unit, carries the PAKE verifier and is printed on the label, but `specification.md` §10 has no `REQ` for it and no test exists. The production check is open (`TBD-48`). | `specification.md` §10, §12 |
+| GAP-09 | Medium | Specification, production | The specification has no section that owns production provisioning: `specification.md` §12 says the passcode and discriminator are provisioned at production and §15 covers security and updates, but neither describes provisioning or how the label is generated and checked against the device (`TBD-48`). | `specification.md` §12, §15 |
 
 The order the gaps are worked in, with phases and exit criteria, is in
 [`project.md`](project.md). This document only defines the IDs.

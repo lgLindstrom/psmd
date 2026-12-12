@@ -20,7 +20,7 @@ I efterföljande text används **enheten** synonymt med PSMD.
 
 - **Version:** [dokumentversion]
 - **Gäller produktversion:** [hårdvaruversion / mjukvaruversion]
-- **Senast uppdaterad:** [datum]
+- **Senast uppdaterad:** 2026-12-12
 
 ## 2. Produktöversikt
 
