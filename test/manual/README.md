@@ -21,7 +21,7 @@ increments and their exit criteria are in
 | Plan | Covers | Test cases | State |
 |---|---|---|---|
 | [`manual-power-up.md`](manual-power-up.md) | `Boot Mode`, the startup `Fast Blink`, `Output State = OFF` at `Power-up`, the `SerialNumber`, the onboarding code. | `PU-01`–`PU-05` | Run 2026-11-26, pass |
-| [`manual-local-control.md`](manual-local-control.md) | Button, `Press Threshold`, debounce, `Operation Mode` transitions, `Operation Mode LED1`, `Output State` and its LED on GPIO1. | `LC-01`–`LC-10` | Run 2026-11-26; `LC-04`, `LC-07`, `LC-08` not run |
+| [`manual-local-control.md`](manual-local-control.md) | Button, `Press Threshold`, debounce, `Operation Mode` transitions, `Operation Mode LED1`, `Output State` and its LED on GPIO1. | `LC-01`–`LC-10` | Run 2026-11-26; `LC-04`, `LC-07`, `LC-08` not run, their logic is asserted by the button host test |
 | [`manual-matter.md`](manual-matter.md) | `Commissioning`, the identity Home Assistant shows, control from Home Assistant, reconnect, decommissioning, the `Matter Server` node, `Pairing Timeout`, removing the device while another administrator exists. | `MT-01`–`MT-11` | Run 2026-11-26; `MT-06`, `MT-07` not run |
 | [`manual-m5-measurement.md`](manual-m5-measurement.md) | The Electrical Sensor, the seven instantaneous values in Home Assistant, the 5 s reporting and the values across `Operation Mode` and `Output State`. | `MV-01`–`MV-07` | Run 2026-11-28, pass |
 | [`manual-m6-energy.md`](manual-m6-energy.md) | Electrical Energy Measurement, `CumulativeEnergyImported`, the energy in Home Assistant, across `Operation Mode` and power loss (`TBD-12`), and that energy reset is deferred (`TBD-38`). | `EV-01`–`EV-07` | Run 2026-12-09, pass |
@@ -38,6 +38,12 @@ The Unity test app in [`../`](../) (`test/`, an ESP-IDF project of its own) is a
 bring-up check before the plans: `test/main/test_ui.c` blinks the `Operation Mode
 LED` fast and `Output State` slow for 10 s. It asserts the driver calls; the
 blink is checked by eye.
+
+Pure logic is not in the plans: it is asserted by the host tests in
+`components/<module>/test/host/`, run as described in
+[`../../README.md`](../../README.md) §Tests. The button test covers the `Press
+Threshold`, the debounce and one event per press, so `LC-04`, `LC-07` and `LC-08`
+only confirm that the real button reaches that logic.
 
 | Old case | Now |
 |---|---|

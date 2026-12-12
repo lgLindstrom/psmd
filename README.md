@@ -79,8 +79,21 @@ documentation index is in [`docs/README.md`](docs/README.md).
   cycle does not reset it (`TBD-12`); it is restored before the first cycle and
   the first readable sample carries the restored total. The real `MU` persists
   the value itself in M7.
+
+## Tests
+
+- Host tests cover pure logic and run on the host: each
+  `components/<module>/test/host/run.sh` is one, and
+  `for t in components/*/test/host/run.sh; do sh "$t"; done` runs them all. They
+  use Unity from the installed ESP-IDF; `run.sh` falls back to the installation
+  EIM has selected when `IDF_PATH` is unset.
+- `components/psmd_button/test/host/run.sh` asserts the `Press Threshold`, the
+  30 ms debounce and one event per press, including the contact bounce a hand
+  cannot make (`LC-04`, `LC-07`, `LC-08`).
 - `components/psmd_mu/test/host/run.sh` checks the simulated values and energy
-  accumulation on the host.
+  accumulation.
+- Drivers and pins are checked by the Unity app in `test/`; the rest are the
+  manual plans in `test/manual/`.
 
 ## Logging
 
