@@ -118,8 +118,8 @@ Example: `docs(spec): restructure overview and add functional units`.
 ### Before you finish
 
 - Run `python3 scripts/check_docs.py`. It checks relative links, section
-  references, decision IDs and the language rule; CI runs it on every pull
-  request.
+  references, decision IDs and the language rule. There is no CI, so run it
+  yourself before you merge.
 - Check that Markdown tables render.
 - Keep diffs focused.
 

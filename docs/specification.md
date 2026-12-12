@@ -267,7 +267,7 @@ Tests are chosen by the lowest layer that can see the behavior:
 
 | Layer | Covers | Runs |
 |---|---|---|
-| Host test | Pure logic without ESP-IDF; `components/<module>/test/host/run.sh`. | Per commit, in CI. |
+| Host test | Pure logic without ESP-IDF; `components/<module>/test/host/run.sh`. | Per commit, locally. |
 | Unity on target | Drivers, pins and API calls; `test/`. | Before the manual plans. |
 | Manual plan | Matter, Home Assistant, BLE, power loss, timing by eye; `test/manual/`. | Per increment. |
 

@@ -158,6 +158,8 @@ Before you finish:
   completion; flash only when asked.
 - Documentation: `python3 scripts/check_docs.py` must pass. It checks relative
   links, section references, IDs, the decision index, supersession, the manual's
-  purity, the language rule and that every requirement names a test; CI runs it
-  on every pull request.
+  purity, the language rule and that every requirement names a test.
+- Host tests: `for t in components/*/test/host/run.sh; do sh "$t"; done` must
+  pass. There is no CI, so these two checks are the only automatic ones and they
+  are run locally before a change is merged.
 - Keep diffs focused; this is prose, so avoid unrelated rewording.

@@ -87,7 +87,7 @@ Tests are chosen by the lowest layer that can see the behavior:
 
 | Layer | Covers | Runs |
 |---|---|---|
-| Host test | Pure logic without ESP-IDF | Per commit, in CI |
+| Host test | Pure logic without ESP-IDF | Per commit, locally |
 | Unity on target | Drivers, pins, API calls | Before the manual plans |
 | Manual plan | Matter, Home Assistant, BLE, power loss, timing by eye | Per increment |
 
@@ -103,13 +103,15 @@ are in [`project.md`](project.md) §4; the layer rule is in
 
 `python3 scripts/check_docs.py` checks links, section references, IDs, the
 language rule, the decision index, supersession and that every requirement has a
-test. The host tests run in CI on pull requests and on `main`. What it cannot
+test. The host tests are run locally per commit; there is no CI. What it cannot
 check is whether a requirement is the right one, whether a manual case is
 meaningful, or whether a decision still matches the product.
 
 ## 7. What we deliberately do not do
 
 - No dates in the plan and no separate status document: status is derived.
+- No CI: the document check and the host tests are run locally before a change
+  is merged.
 - No migration of old records and no coverage chase.
 - No process document for its own sake; this is the only one.
 - No unit test for what only Home Assistant can see, and no manual test for
