@@ -37,6 +37,6 @@ The development board is not a product, so it keeps the test payload and the
 log line that the test plans depend on.
 
 Sources: Matter 1.6 Core `23-27349-011`, paragraphs 5.1.1.5, 5.1.7 and 5.7.6, as extracted
-in `docs/lookup/matter-1.6.1/text/`. The extracts are Matter 1.6, one revision
+in `docs/lookup/matter-1.6/text/`. The extracts are Matter 1.6, one revision
 before the 1.6.1 the firmware targets; check the same paragraphs in 1.6.1 before
 relying on them for certification.

@@ -19,7 +19,7 @@ in English.
 | Source code | [`../main/`](../main/), [`../components/`](../components/) | ESP32 firmware (ESP-IDF + ESP-Matter). Built via the `esp-idf` MCP. |
 | Firmware | [`../README.md`](../README.md) | Build, flash, debug, logging and the ESP-IDF project standard for the firmware. |
 | Reference | [`glossary.md`](glossary.md) | Terminology, approved terms and their Swedish wording in the manual. |
-| Lookup | [`lookup/matter-1.6.1/`](lookup/matter-1.6.1/) | Matter 1.6.1 extracts (read-only). |
+| Lookup | [`lookup/matter-1.6/`](lookup/matter-1.6/) | Matter 1.6 extracts (read-only). |
 | Lookup | [`lookup/esp-idf.md`](lookup/esp-idf.md) | Where the ESP-IDF 6.1 and ESP-Matter documentation lives. |
 | Tooling | [`../.opencode/agents/`](../.opencode/agents/) | Subagents. `matter-lookup` answers questions from the Matter extracts. |
 
@@ -41,7 +41,7 @@ is needed.
 | Connector, electrical safety, environment, temperature, supply, dimension, weight | [`hardware.md`](hardware.md) |
 | Term, naming, `Operation Mode LED0`/`Operation Mode LED1`, `Output State LED` | [`glossary.md`](glossary.md) |
 | Getting started, usage, troubleshooting, technical data | [`manual.md`](manual.md) |
-| Attribute ID, cluster, device type, cluster revision | [`lookup/matter-1.6.1/INDEX.md`](lookup/matter-1.6.1/INDEX.md), then `grep` in `text/*.txt` |
+| Attribute ID, cluster, device type, cluster revision | [`lookup/matter-1.6/INDEX.md`](lookup/matter-1.6/INDEX.md), then `grep` in `text/*.txt` |
 | ESP-IDF, ESP-Matter, GPIO, NVS, OTA, path in `$IDF_PATH` | [`lookup/esp-idf.md`](lookup/esp-idf.md) |
 | Firmware, source code, logging, `psmd_`, `TAG`, ESP-IDF layout, components, board variant, pin map, managed components, target | [`../README.md`](../README.md), [`specification.md`](specification.md) §14 |
 | How the work flows, where a fact belongs, where a decision goes, test layers | [`flow.md`](flow.md) |

@@ -2,11 +2,11 @@
 
 **Power Switch and Measurement Device (PSMD)**
 
-> Related: [`matter-1.6.1/INDEX.md`](matter-1.6.1/INDEX.md),
+> Related: [`matter-1.6/INDEX.md`](matter-1.6/INDEX.md),
 > [`specification.md`](../specification.md) §12 and §14
 
 > **Owner:** where the Espressif documentation lives and how it is looked up.
-> **Read when needed:** [`matter-1.6.1/INDEX.md`](matter-1.6.1/INDEX.md) for
+> **Read when needed:** [`matter-1.6/INDEX.md`](matter-1.6/INDEX.md) for
 > Matter-specific clusters and attributes.
 
 The firmware is built with **ESP-IDF 6.1** (decision `TBD-C8`) and the Matter
@@ -136,7 +136,7 @@ compiled.
 |---|---|---|
 | ESP-IDF | **6.1** | Decision `TBD-C8` |
 | ESP-Matter | `espressif/esp_matter` **1.6.1** (Matter 1.6.1) | `main/idf_component.yml`, `dependencies.lock` |
-| Matter specification | 1.6.1 | [`matter-1.6.1/INDEX.md`](matter-1.6.1/INDEX.md) |
+| Matter specification | 1.6.1 (local extracts are 1.6) | [`matter-1.6/INDEX.md`](matter-1.6/INDEX.md) |
 
 **Deviation that was closed:** ESP-Matter recommends ESP-IDF **v6.0.2**, not
 6.1. The combination 6.1.0 + `esp_matter` 1.6.1 is built for `esp32c6` and the

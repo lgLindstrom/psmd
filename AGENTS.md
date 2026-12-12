@@ -25,7 +25,7 @@ agent needs on top of it:
 - `docs/hardware.md` owns what the firmware specification does not: connectors,
   electrical safety, environment and technical data. Those questions stay there
   and in `docs/questions.md`; they are not written into the specification.
-- `docs/lookup/matter-1.6.1/` is read-only. Do not edit the PDFs, `text/`, or
+- `docs/lookup/matter-1.6/` is read-only. Do not edit the PDFs, `text/`, or
   `extract_text.py`; search `text/*.txt` with grep rather than reading whole
   files (they are large). The `matter-lookup` subagent does this for you.
 - `docs/lookup/esp-idf.md`: where the installed ESP-IDF 6.1 and ESP-Matter
@@ -47,7 +47,7 @@ magnitude more than reading too few.
 | --- | --- | --- | --- |
 | Manual text | `docs/manual.md` | `specification.md` §3–9, `questions.md` (unknown values), `grep` on the term in `glossary.md` | Matter extracts |
 | Specification (all) | `docs/specification.md` | `questions.md`, `decisions/` | `manual.md`, Matter extracts |
-| Architecture / Matter | `specification.md` §2, §11–15, `docs/lookup/matter-1.6.1/INDEX.md` | targeted `grep` in `text/*.txt` | whole `text/*.txt`, PDFs, `manual.md` |
+| Architecture / Matter | `specification.md` §2, §11–15, `docs/lookup/matter-1.6/INDEX.md` | targeted `grep` in `text/*.txt` | whole `text/*.txt`, PDFs, `manual.md` |
 | ESP-IDF / ESP-Matter API | `docs/lookup/esp-idf.md` | targeted `grep` in `$IDF_PATH/docs/en/` or in `managed_components/espressif__esp_matter/` | whole doc trees, `$IDF_PATH` in a codegraph index (734 MB) |
 | Firmware / C code | the `main/`, `components/` and `test/` files the task touches | `specification.md` §3–9 and §14 (behavior, build), the ESP-IDF project standard in `README.md`, the `esp-idf` skill | `manual.md`, Matter extracts |
 | Requirements | `specification.md` §10 | `questions.md` | Matter extracts, `manual.md` |
@@ -63,7 +63,7 @@ magnitude more than reading too few.
 
 Rules:
 
-- Never read `docs/lookup/matter-1.6.1/text/*.txt` in full. Start at
+- Never read `docs/lookup/matter-1.6/text/*.txt` in full. Start at
   `INDEX.md`, then `grep -n` with `-A`/`-B` context and `read` only those line
   ranges (`offset`/`limit`).
 - Never read the Matter PDFs; the text extracts exist and the binaries are not
@@ -73,7 +73,7 @@ Rules:
 - Grep `questions.md` and `glossary.md` for the specific ID or term instead of
   loading the whole file.
 - Every document has an **Owner** / **Read when needed** block (around lines
-  9–17), except `docs/README.md`, `matter-1.6.1/INDEX.md` and the records in
+  9–17), except `docs/README.md`, `matter-1.6/INDEX.md` and the records in
   `docs/decisions/`; the directory index carries it for its records. That block
   is enough to decide whether the file is needed.
 - `docs/README.md` §Topic map is the human view (keyword → document); where it

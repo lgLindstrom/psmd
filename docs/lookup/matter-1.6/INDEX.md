@@ -1,15 +1,19 @@
-# Matter 1.6.1 local reference
+# Matter 1.6 local reference
 
-Local copies of the normative Matter 1.6.1 documents, kept only to check
+Local copies of the normative Matter 1.6 documents, kept only to check
 attribute IDs, types, constraints, cluster revisions and device type
 requirements. They are not part of the build and are not committed.
 
+The firmware uses ESP-Matter 1.6.1 and therefore Matter 1.6.1, so these copies
+are one revision behind. Check a paragraph in 1.6.1 before relying on it for
+certification.
+
 | Document | File | Covers |
 | --- | --- | --- |
-| Core Specification 1.6.1, 23-27349 | `23-27349-012_Matter-1.6.1-Core-Specification.pdf` | Data model, interaction model, commissioning, security, Basic Information and OTA Requestor clusters |
-| Application Cluster Specification 1.6.1, 23-27350 | `23-27350-011_Matter-1.6.1-Application-Cluster-Specification.pdf` | Cluster definitions: Identify, Flow Measurement, Valve Configuration and Control, and all application clusters |
-| Device Library Specification 1.6.1, 23-27351 | `23-27351-011_Matter-1.6.1-Device-Library-Specification.pdf` | Device types, including Water Valve and OTA Requestor, and their required clusters |
-| Standard Namespaces 1.6.1, 23-31936 | `23-31936-009_Matter-1.6.1-Standard-Namespaces.pdf` | Semantic tag namespaces (not used by the current features) |
+| Core Specification 1.6, 23-27349 | `23-27349-011_Matter-1.6-Core-Specification.pdf` | Data model, interaction model, commissioning, security, Basic Information and OTA Requestor clusters |
+| Application Cluster Specification 1.6, 23-27350 | `23-27350-010_Matter-1.6-Application-Cluster-Specification.pdf` | Cluster definitions: Identify, Flow Measurement, Valve Configuration and Control, and all application clusters |
+| Device Library Specification 1.6, 23-27351 | `23-27351-010_Matter-1.6-Device-Library-Specification.pdf` | Device types, including Water Valve and OTA Requestor, and their required clusters |
+| Standard Namespaces 1.6, 23-31936 | `23-31936-008_Matter-1.6-Standard-Namespaces.pdf` | Semantic tag namespaces (not used by the current features) |
 
 ## Text extracts
 
@@ -24,7 +28,7 @@ on one line, which makes grep useful on attribute tables. Regenerate after
 replacing a PDF:
 
 ```sh
-cd docs/lookup/matter-1.6.1 && python3 extract_text.py
+cd docs/lookup/matter-1.6 && python3 extract_text.py
 ```
 
 The script needs `pymupdf` and `pymupdf4llm`. The extracts are an index only:
@@ -63,13 +67,13 @@ its commands.
 
 ```sh
 # an attribute or command ID inside one document
-rg -n "0x0004" docs/lookup/matter-1.6.1/text/23-27350*.txt
+rg -n "0x0004" docs/lookup/matter-1.6/text/23-27350*.txt
 
 # a named item; table rows keep the ID and name on one line
-rg -n "CurrentState" docs/lookup/matter-1.6.1/text/23-27350*.txt
+rg -n "CurrentState" docs/lookup/matter-1.6/text/23-27350*.txt
 
 # a section heading, to jump to a cluster
-rg -n "^#+ 4\.6\." docs/lookup/matter-1.6.1/text/23-27350*.txt
+rg -n "^#+ 4\.6\." docs/lookup/matter-1.6/text/23-27350*.txt
 ```
 
 Then open the PDF at the page from the nearest marker to confirm the entry.

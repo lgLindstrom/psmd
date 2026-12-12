@@ -56,7 +56,7 @@ Enheten kan användas på två sätt:
 
 | Del | Antal | Kommentar |
 |---|---|---|
-| PSMD-enhet | 1 | Enhet med av/på samt mätfunktioner |
+| PSMD-enhet | 1 | Enhet med av/på samt mätfunktioner. Etiketten med parkopplingskoden sitter på enheten. |
 | Manual | 1 | |
 
 ### 2.3 Systemkrav (mjukvara)
@@ -85,7 +85,8 @@ installation och vid daglig användning.
 
 ### 4.1 Packa upp och kontrollera
 
-[Steg för att packa upp och verifiera att allt finns med.]
+[Steg för att packa upp och verifiera att allt finns med.] Kontrollera att
+etiketten med parkopplingskoden sitter på enheten.
 
 ### 4.2 Ansluta hårdvaran
 
@@ -110,7 +111,8 @@ Kort tryck på knappen (`Short Press`) växlar utgången. `Operation Mode LED0` 
 1. Håll knappen intryckt (`Long Press`, > 3 s) tills `Operation Mode LED1` börjar
    blinka långsamt. Enheten är nu i `PAIRING`.
 2. Öppna Home Assistant, välj att lägga till en enhet via Matter och följ
-   instruktionerna. Ange parkopplingskoden eller skanna QR-koden.
+   instruktionerna. Ange parkopplingskoden eller skanna QR-koden från etiketten
+   på enheten.
 
 
 ## 5. Översikt av hårdvara och mjukvara
@@ -338,7 +340,6 @@ snabbt i motfas (`Inverted Fast Blink`) visar det driftläget `FEL`.
 | Enheten går inte att lägga till trots att den är i `PAIRING` | En post från en tidigare parkoppling finns kvar i Home Assistant | Ta bort enheten via Matter-integrationen och försök igen. En fabriksåterställning tar bort enhetens parkopplingar men inte posten i Home Assistant |
 | Inga mätvärden visas | Enheten är inte i `OPERATIONAL`, eller Home Assistant når den inte | Kontrollera driftläget och anslutningen till Home Assistant |
 | Båda lägeslysdioderna blinkar snabbt i motfas | `FEL` eller misslyckad uppdatering | Kontrollera Home Assistant och felet i loggen; mönstret varar i 10 s |
-| [ ] | [ ] | [ ] |
 
 ## 10. Support och kontakt
 

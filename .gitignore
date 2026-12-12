@@ -5,9 +5,9 @@
 __pycache__/
 *.pyc
 
-# Matter 1.6.1 reference: CSA documents are not redistributable
-docs/lookup/matter-1.6.1/*.pdf
-docs/lookup/matter-1.6.1/text/
+# Matter 1.6 reference: CSA documents are not redistributable
+docs/lookup/matter-1.6/*.pdf
+docs/lookup/matter-1.6/text/
 
 # ESP-IDF build artifacts (project root and the test apps)
 /build/

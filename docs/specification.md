@@ -11,7 +11,7 @@
 > **Read when needed:** [`questions.md`](questions.md) and
 > [`decisions/`](decisions/README.md) for open questions and
 > unknown values, and
-> [`lookup/matter-1.6.1/INDEX.md`](lookup/matter-1.6.1/INDEX.md) for the Matter
+> [`lookup/matter-1.6/INDEX.md`](lookup/matter-1.6/INDEX.md) for the Matter
 > extracts (search there, do not read the whole text files).
 
 ## 1. Purpose
