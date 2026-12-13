@@ -87,7 +87,7 @@ Tests are chosen by the lowest layer that can see the behavior:
 
 | Layer | Covers | Runs |
 |---|---|---|
-| Host test | Pure logic without ESP-IDF | Per commit, locally |
+| Host test | Policy and pure logic, IDF calls faked | Per commit, locally |
 | Unity on target | Drivers, pins, API calls | Before the manual plans |
 | Manual plan | Matter, Home Assistant, BLE, power loss, timing by eye | Per increment |
 

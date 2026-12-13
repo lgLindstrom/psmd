@@ -24,8 +24,10 @@ extern "C" {
 esp_err_t psmd_output_init(void);
 
 /** Set Output State: drives the line, so the relay and the Output State LED
- *  follow. The last call wins; the button task and the Matter attribute
- *  callback both call it, and Home Assistant is told by the caller. */
+ *  follow. The last successful call wins; the button task and the Matter
+ *  attribute callback both call it. If the pin write fails, the error is
+ *  returned and the previous value is kept, so `get` never reports a state the
+ *  line does not have. Home Assistant is told by the caller. */
 esp_err_t psmd_output_set(bool on);
 
 /** The value last set, not a read of the pin. */

@@ -37,7 +37,12 @@ A stopwatch helps for `LC-04`, `LC-08` and `LC-09`.
 30 ms debounce, the 3 s `Press Threshold`, one event per press and contact
 bounce – is proven on the host by
 [`components/psmd_button/test/host/run.sh`](../../components/psmd_button/test/host/run.sh);
-run that before these cases.
+run that before these cases. The `Operation Mode` transitions, the mode's LED
+pattern and `Output State` are proven on the host too
+([`psmd_mode`](../../components/psmd_mode/test/host/run.sh),
+[`psmd_led`](../../components/psmd_led/test/host/run.sh),
+[`psmd_output`](../../components/psmd_output/test/host/run.sh)); the cases below
+confirm the pins and the timing on the board.
 
 | ID | Purpose | Steps | Expected result | REQ |
 |---|---|---|---|---|

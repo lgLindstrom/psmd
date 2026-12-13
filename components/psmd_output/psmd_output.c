@@ -13,7 +13,8 @@ static bool s_on;  /* Last value set; the GPIO is written on every change. */
 esp_err_t psmd_output_init(void)
 {
     if (PSMD_OUTPUT_GPIO >= 0) {
-        gpio_reset_pin(PSMD_OUTPUT_GPIO);
+        ESP_RETURN_ON_ERROR(gpio_reset_pin(PSMD_OUTPUT_GPIO), TAG,
+                            "GPIO %d: reset failed", PSMD_OUTPUT_GPIO);
         ESP_RETURN_ON_ERROR(gpio_set_direction(PSMD_OUTPUT_GPIO, GPIO_MODE_OUTPUT), TAG,
                             "GPIO %d: output mode failed", PSMD_OUTPUT_GPIO);
     }
@@ -22,11 +23,11 @@ esp_err_t psmd_output_init(void)
 
 esp_err_t psmd_output_set(bool on)
 {
-    s_on = on;
     if (PSMD_OUTPUT_GPIO >= 0) {
         ESP_RETURN_ON_ERROR(gpio_set_level(PSMD_OUTPUT_GPIO, on ? PSMD_OUTPUT_ON_LEVEL : !PSMD_OUTPUT_ON_LEVEL),
                             TAG, "GPIO %d: set level failed", PSMD_OUTPUT_GPIO);
     }
+    s_on = on;
     ESP_LOGI(TAG, "Output State = %s", on ? "ON" : "OFF");
     return ESP_OK;
 }
