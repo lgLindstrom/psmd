@@ -82,14 +82,24 @@ documentation index is in [`docs/README.md`](docs/README.md).
 
 ## Tests
 
-- Host tests cover pure logic and run on the host: each
+- Host tests cover policy and pure logic and run on the host: each
   `components/<module>/test/host/run.sh` is one, and
-  `for t in components/*/test/host/run.sh; do sh "$t"; done` runs them all. They
-  use Unity from the installed ESP-IDF; `run.sh` falls back to the installation
-  EIM has selected when `IDF_PATH` is unset.
+  `sh scripts/check_host_tests.sh` runs them all and stops at the first
+  failure. They are `cc` builds against the shared stand-ins in
+  `test/host/stub/`; four use Unity from the installed ESP-IDF and `psmd_mu`
+  uses `assert`. `run.sh` falls back to the installation EIM has selected when
+  `IDF_PATH` is unset. The stand-ins are not the IDF API: the target build is
+  the contract check, and timing or concurrency is not covered here.
 - `components/psmd_button/test/host/run.sh` asserts the `Press Threshold`, the
   30 ms debounce and one event per press, including the contact bounce a hand
   cannot make (`LC-04`, `LC-07`, `LC-08`).
+- `components/psmd_mode/test/host/run.sh` asserts the `Operation Mode`
+  transitions, the button policy per mode, the startup blink, the OTA override
+  and the callbacks to Matter.
+- `components/psmd_led/test/host/run.sh` asserts the pattern-to-level mapping,
+  the 250 ms / 1 s blink boundaries and that a pattern change keeps the phase.
+- `components/psmd_output/test/host/run.sh` asserts `Output State` set, get,
+  toggle and the pin drive, including `OFF` after init.
 - `components/psmd_mu/test/host/run.sh` checks the simulated values and energy
   accumulation.
 - Drivers and pins are checked by the Unity app in `test/`; the rest are the

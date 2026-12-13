@@ -24,10 +24,10 @@ mkdir -p "$out"
 # -Werror. -Wno-unused-parameter matches the IDF build, which does not warn on
 # the task argument.
 cc -std=c11 -Wall -Wextra -Werror -Wno-unused-parameter \
-    -Itest/host/stub -Iinclude -I../psmd_board/include -I"$unity/unity/src" \
+    -I../../test/host/stub -Iinclude -I../psmd_board/include -I"$unity/unity/src" \
     -c psmd_button.c -o "$out/psmd_button.o"
 cc -std=c11 -Wall -Wextra -Werror -Wno-unused-parameter \
-    -Itest/host/stub -Iinclude -I../psmd_board/include -I"$unity/unity/src" \
+    -I../../test/host/stub -Iinclude -I../psmd_board/include -I"$unity/unity/src" \
     -c test/host/button_test.c -o "$out/button_test.o"
 cc -std=c11 -I"$unity/unity/src" \
     -c "$unity/unity/src/unity.c" -o "$out/unity.o"

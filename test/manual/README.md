@@ -37,13 +37,19 @@ values; `manual-m6-energy.md` covers accumulated energy (M6).
 The Unity test app in [`../`](../) (`test/`, an ESP-IDF project of its own) is a
 bring-up check before the plans: `test/main/test_ui.c` blinks the `Operation Mode
 LED` fast and `Output State` slow for 10 s. It asserts the driver calls; the
-blink is checked by eye.
+blink is checked by eye. The `Operation Mode` policy (`psmd_mode`) has no Unity
+case on the target: the host tests cover it, and `LC-01`–`LC-10` are the on-board
+integration check.
 
 Pure logic is not in the plans: it is asserted by the host tests in
 `components/<module>/test/host/`, run as described in
 [`../../README.md`](../../README.md) §Tests. The button test covers the `Press
 Threshold`, the debounce and one event per press, so `LC-04`, `LC-07` and `LC-08`
-only confirm that the real button reaches that logic.
+only confirm that the real button reaches that logic. The `psmd_mode` test
+covers the transitions, the button policy per mode, the startup blink and the
+OTA override; the `psmd_led` test covers the blink timing; and the `psmd_output`
+test covers `Output State` on the pin, so `LC-01`–`LC-03`, `LC-05`, `LC-06`,
+`LC-09` and `LC-10` confirm the pins and the timing on the board.
 
 | Old case | Now |
 |---|---|
